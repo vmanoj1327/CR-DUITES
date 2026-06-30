@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Resume Crafter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="leaf">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>AI Resume Crafter — Smart Resume Builder & Profile Enhancer</h2>
+  <p class="subtitle">Build your resume in minutes with AI perfection.</p>
+  <div class="card" style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn" href="#form">Start Now</a>
+    <a class="btn ghost" href="#about">About</a>
+  </div>
+</section>
+<section id="form" class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Resume Input Form</h3>
+    <div class="grid cols-2">
+      <div><label>Full Name</label><input id="r-name" class="input" placeholder="Full Name"></div>
+      <div><label>Email</label><input id="r-email" class="input" placeholder="Email"></div>
+      <div><label>Phone</label><input id="r-phone" class="input" placeholder="Phone"></div>
+      <div><label>Address (City, State)</label><input id="r-addr" class="input" placeholder="City, State"></div>
+      <div><label>LinkedIn</label><input id="r-linkedin" class="input" placeholder="https://linkedin.com/in/username"></div>
+      <div><label>GitHub / Portfolio</label><input id="r-github" class="input" placeholder="https://github.com/username or website"></div>
+      <div style="grid-column:1/-1"><label>Education (one per line)</label><textarea id="r-edu" class="input" rows="3" placeholder="Degree | Institution | University | Year | CGPA/Percentage"></textarea></div>
+      <div><label>Programming Languages</label><input id="r-skill-pl" class="input" placeholder="C, C++, Java, Python, JS"></div>
+      <div><label>Frameworks / Tools</label><input id="r-skill-fw" class="input" placeholder="React, Node, Tailwind, Git"></div>
+      <div><label>Databases</label><input id="r-skill-db" class="input" placeholder="MySQL, MongoDB, SQLite"></div>
+      <div><label>Cloud / Platforms</label><input id="r-skill-cl" class="input" placeholder="AWS, Firebase, Vercel"></div>
+      <div style="grid-column:1/-1"><label>Soft Skills (comma separated)</label><input id="r-soft" class="input" placeholder="Communication, Leadership, Teamwork, Problem Solving, Time Management"></div>
+      <div><label>Languages</label><input id="r-lang" class="input" placeholder="English, Tamil, Hindi"></div>
+      <div style="grid-column:1/-1"><label>Internship / Experience (one per line)</label><textarea id="r-exp" class="input" rows="3" placeholder="Company | Position/Role | Duration | Task1, Task2"></textarea></div>
+      <div style="grid-column:1/-1"><label>Projects (one per line)</label><textarea id="r-proj" class="input" rows="3" placeholder="Title | 2-3 line description | Tech Stack | Role"></textarea></div>
+      <div style="grid-column:1/-1"><label>Certifications / Achievements (one per line)</label><textarea id="r-cert" class="input" rows="3" placeholder="Course – Platform – Year | Award – Organizer – Year"></textarea></div>
+      <div style="grid-column:1/-1"><label>Workshops / Seminars / Events (one per line)</label><textarea id="r-works" class="input" rows="3" placeholder="Workshop – Organizer – Year"></textarea></div>
+      <div style="grid-column:1/-1"><label>Hobbies / Interests</label><input id="r-hobbies" class="input" placeholder="Web Design, Coding, Photography, Reading, Blogging, Sports"></div>
+      <div style="grid-column:1/-1">
+        <label>Profile Photo (optional)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <img id="r-photo-preview" style="width:96px;height:96px;border-radius:12px;border:1px solid rgba(0,255,245,.2);object-fit:cover;display:none" alt="photo">
+          <input type="file" id="r-photo" accept="image/*" class="input" style="max-width:320px">
+        </div>
+        <small>If not uploaded, we will use an AI placeholder silhouette.</small>
+      </div>
+      <div>
+        <label>Theme Color</label>
+        <select id="r-theme" class="input"><option value="#0a2540">Blue</option><option value="#444">Gray</option><option value="#000">Black</option></select>
+      </div>
+      <div>
+        <label>Template</label>
+        <select id="r-tpl" class="input"><option value="modern">Modern</option><option value="classic">Classic</option><option value="creative">Creative</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button id="r-generate" class="btn">Generate My Resume</button>
+    </div>
+  </div>
+</section>
+<section id="processing" class="section container" data-aos="fade-up" style="display:none">
+  <div class="card" style="display:grid;place-items:center;gap:10px">
+    <div class="subtitle">Building your perfect resume…</div>
+    <div class="ticker" style="width:100%"><div class="item">Formatting content • Enhancing language • Optimizing layout • Preparing preview…</div></div>
+  </div>
+</section>
+<section id="preview" class="section container" data-aos="fade-up" style="display:none">
+  <div class="card">
+    <h3>Resume Preview</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+      <button id="r-download" class="btn">Download Resume (PDF)</button>
+      <button id="r-download-doc" class="btn ghost">Download (.docx)</button>
+      <button id="r-share-wa" class="btn ghost">Share on WhatsApp</button>
+      <button id="r-share-tg" class="btn ghost">Share on Telegram</button>
+      <button id="r-share-li" class="btn ghost">Share on LinkedIn</button>
+      <button id="r-share-ig" class="btn ghost">Share on Instagram</button>
+    </div>
+    <div id="resume-canvas" style="background:#fff;color:#111;padding:20px;border-radius:12px">
+      <!-- populated dynamically -->
+    </div>
+    <small class="subtitle">Tip: Use the Download button to print/save as PDF.</small>
+  </div>
+</section>
+<section id="about" class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>About</h3>
+    <ul>
+      <li><strong>Smart formatting</strong> — auto-align and beautify text</li>
+      <li><strong>Multiple templates</strong> — switchable styles (coming soon)</li>
+      <li><strong>Quick share</strong> — WhatsApp, Telegram, LinkedIn</li>
+      <li><strong>Auto-save</strong> — your data stays in this browser</li>
+    </ul>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const formEls=['r-name','r-email','r-phone','r-addr','r-linkedin','r-github','r-edu','r-skill-pl','r-skill-fw','r-skill-db','r-skill-cl','r-soft','r-lang','r-exp','r-proj','r-cert','r-works','r-hobbies','r-theme','r-tpl'];
+  function saveData(){ const d={}; formEls.forEach(k=>d[k]=($(k).value||'')); localStorage.setItem('cr-resume-data', JSON.stringify(d)); }
+  function loadData(){ try{ const d=JSON.parse(localStorage.getItem('cr-resume-data'))||{}; Object.entries(d).forEach(([k,v])=>{ if($(k)) $(k).value=v; }); }catch(_){} }
+  loadData();
+  document.addEventListener('input', (e)=>{ if(formEls.includes(e.target.id)) saveData(); });
+  const ph=$('r-photo'), phPrev=$('r-photo-preview');
+  ph&&ph.addEventListener('change', (e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ phPrev.src=r.result; phPrev.style.display='block'; }; r.readAsDataURL(f); });
+  function lines(s){ return (s||'').split(/\n+/).map(x=>x.trim()).filter(Boolean); }
+  function bullets(arr){ return arr.map(x=>`<li>${x}</li>`).join(''); }
+  function enhance(s){ if(!s) return ''; s=s.replace(/\s+/g,' ').trim(); return s.charAt(0).toUpperCase()+s.slice(1); }
+  function build(){
+    const name=enhance($('r-name').value);
+    const email=($('r-email').value||'').trim();
+    const phone=($('r-phone').value||'').trim();
+    const addr=enhance($('r-addr').value);
+    const linkedin=($('r-linkedin').value||'').trim();
+    const github=($('r-github').value||'').trim();
+    const edu=lines($('r-edu').value);
+    const pl=(($('r-skill-pl').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const fw=(($('r-skill-fw').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const dbs=(($('r-skill-db').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const cloud=(($('r-skill-cl').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const soft=(($('r-soft').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const langs=(($('r-lang').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const exp=lines($('r-exp').value);
+    const proj=lines($('r-proj').value);
+    const cert=lines($('r-cert').value);
+    const works=lines($('r-works').value);
+    const hobbies=(($('r-hobbies').value||'').split(',').map(x=>x.trim()).filter(Boolean));
+    const color=$('r-theme').value||'#0a2540';
+    const tpl=$('r-tpl').value||'modern';
+    const imgSrc=phPrev&&phPrev.src? phPrev.src : '';
+    const imgTag = imgSrc? `<img src="${imgSrc}" style="width:96px;height:96px;border-radius:12px;object-fit:cover;border:2px solid ${color};float:right">` : `<div style="width:96px;height:96px;border-radius:12px;border:2px dashed ${color};display:grid;place-items:center;float:right;opacity:.6">AI</div>`;
+    const headRight = `<div style="text-align:right">${linkedin?`<div><a href='${linkedin}' target='_blank' rel='noopener'>LinkedIn</a></div>`:''}${github?`<div><a href='${github}' target='_blank' rel='noopener'>GitHub/Portfolio</a></div>`:''}</div>`;
+    const objective = `Aspiring CSE professional seeking opportunities to apply ${pl.slice(0,3).join(', ')} skills in modern ${fw.slice(0,2).join(', ')} stacks. Passionate about problem solving and building useful products.`;
+    function section(t,body){ return body? `<h3 style="color:${color}">${t}</h3>${body}`:''; }
+    function projList(){
+      if(!proj.length) return '';
+      const items=proj.map(p=>{
+        const [title,desc,stack,role]=p.split('|').map(x=>x&&x.trim());
+        return `<div style="margin-bottom:8px"><strong>${title||''}</strong><div style="opacity:.85">${desc||''}</div><div style="font-size:12px;opacity:.8">Tech: ${stack||''} • Role: ${role||''}</div></div>`;
+      }).join('');
+      return `<div>${items}</div>`;
+    }
+    function expList(){
+      if(!exp.length) return '';
+      const items=exp.map(x=>{ const [c,role,dur,tasks]=x.split('|').map(s=>s&&s.trim()); const bullets=(tasks||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<li>${s}</li>`).join(''); return `<div style="margin-bottom:8px"><strong>${c||''}</strong> — ${role||''} <span style="opacity:.7">(${dur||''})</span>${bullets?`<ul>${bullets}</ul>`:''}</div>`; }).join('');
+      return `<div>${items}</div>`;
+    }
+    function eduTable(){ if(!edu.length) return ''; const rows=edu.map(x=>{ const [deg,inst,uni,yr,score]=x.split('|').map(s=>s&&s.trim()); return `<tr><td>${deg||''}</td><td>${inst||''}</td><td>${uni||''}</td><td>${yr||''}</td><td>${score||''}</td></tr>`; }).join(''); return `<table style="width:100%;border-collapse:collapse"><thead><tr><th>Degree</th><th>Institution</th><th>Board/University</th><th>Year</th><th>CGPA/Percentage</th></tr></thead><tbody>${rows}</tbody></table>`; }
+    const themeBox = tpl==='classic'? '1px solid #ccc' : 'none';
+    const html=`
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1">
+          <h1 style="margin:0;font-size:28px;color:${color}">${name||'Your Name'}</h1>
+          <div style="opacity:.85">${email}${email&&phone?' • ':''}${phone}${(email||phone)&&addr?' • ':''}${addr}</div>
+        </div>
+        ${imgTag}
+        ${headRight}
+      </div>
+      <hr>
+      ${section('Career Objective / Summary', `<div>${objective}</div>`)}
+      ${section('Education', eduTable())}
+      ${section('Technical Skills', `<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'><div><strong>Programming:</strong> ${pl.join(' • ')}</div><div><strong>Frameworks/Tools:</strong> ${fw.join(' • ')}</div><div><strong>Databases:</strong> ${dbs.join(' • ')}</div><div><strong>Cloud/Platforms:</strong> ${cloud.join(' • ')}</div></div>`)}
+      ${section('Soft Skills', soft.length? `<div>${soft.join(' • ')}</div>`:'')}
+      ${section('Projects', projList())}
+      ${section('Internship / Experience', expList())}
+      ${section('Certifications / Achievements', cert.length? `<ul>${bullets(cert)}</ul>`:'')}
+      ${section('Workshops / Seminars / Events', works.length? `<ul>${bullets(works)}</ul>`:'')}
+      ${section('Hobbies / Interests', hobbies.length? `<div>${hobbies.join(' • ')}</div>`:'')}
+      ${section('Languages Known', langs.length? `<div>${langs.join(' • ')}</div>`:'')}
+      ${section('Declaration', `<div>I hereby declare that the information provided above is true to the best of my knowledge and belief.</div><div style='display:flex;gap:16px;opacity:.85;margin-top:6px'><div><strong>Place:</strong> __________</div><div><strong>Date:</strong> __________</div></div>`)}
+    `;
+    $('resume-canvas').innerHTML=`<div style="border:${themeBox};padding:10px;border-radius:10px">${html}</div>`;
+  }
+  $('r-generate').addEventListener('click', ()=>{
+    document.getElementById('processing').style.display='block';
+    setTimeout(()=>{ document.getElementById('processing').style.display='none'; document.getElementById('preview').style.display='block'; build(); }, 700);
+  });
+  function download(){
+    const w=window.open('', '_blank');
+    const color=($('r-theme').value||'#0a2540');
+    w.document.write('<html><head><title>Resume</title><style>body{font-family:Poppins,Arial,sans-serif;padding:20px} h1,h2,h3{color:'+color+'}</style></head><body>'+document.getElementById('resume-canvas').innerHTML+'</body></html>');
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+  $('r-download').addEventListener('click', download);
+  // Simple .docx-like download via HTML renamed (works in Word)
+  document.getElementById('r-download-doc').addEventListener('click', ()=>{
+    const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Resume</title></head><body>'+document.getElementById('resume-canvas').innerHTML+'</body></html>';
+    const blob=new Blob([html],{type:'application/msword'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='resume.doc'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  function share(url){ window.open(url, '_blank'); }
+  $('r-share-wa').addEventListener('click', ()=>{
+    const txt=encodeURIComponent('My resume: '+($('r-name').value||'')); share('https://wa.me/?text='+txt);
+  });
+  $('r-share-tg').addEventListener('click', ()=>{
+    const txt=encodeURIComponent('My resume: '+($('r-name').value||'')); share('https://t.me/share/url?url=&text='+txt);
+  });
+  $('r-share-li').addEventListener('click', ()=>{
+    share('https://www.linkedin.com/');
+  });
+  $('r-share-ig').addEventListener('click', ()=>{ share('https://www.instagram.com/'); });
+})();
+</script>
+</body></html>

@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tsparticles@3/tsparticles.bundle.min.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="fire">
+<div id="site-header"></div>
+<div id="particles" style="position:fixed;inset:0;z-index:-1"></div>
+<section class="section container grid cols-2" data-aos="fade-up">
+  <div class="card">
+    <h2>V. Manoj</h2>
+    <p>B.Tech CSE (2nd Year), Takshashila University</p>
+    <p>Email: <a href="mailto:mumumumu1327@gmail.com">mumumumu1327@gmail.com</a></p>
+    <h3>Tech Stack</h3>
+    <ul>
+      <li>HTML5, CSS3, JavaScript</li>
+      <li>AOS.js, Web Speech API</li>
+    </ul>
+    <h3>Developer Journey</h3>
+    <p>Building interactive, student-centric tools that improve communication and showcase class achievements.</p>
+  </div>
+  <div class="card" style="display:grid;place-items:center;gap:10px">
+    <div style="width:260px;height:260px;border-radius:16px;border:1px solid rgba(0,255,245,.2);overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.04)">
+      <img id="dev-photo" alt="Developer Photo" style="width:100%;height:100%;object-fit:cover;display:none">
+      <span id="dev-placeholder">Upload Profile Photo</span>
+    </div>
+    <input type="file" id="dev-upload" accept="image/*" class="input" style="padding:8px">
+    <small>Image is saved locally in your browser.</small>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Animated Code Background</h3>
+    <p>Future enhancement: integrate animated code typing or particles for a dynamic dev identity.</p>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card" style="display:grid;gap:10px">
+    <h3>Site Logo</h3>
+    <p class="subtitle">Upload a logo to show near the brand in the header (stored locally).</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="file" id="logo-upload" accept="image/*" class="input" style="padding:8px;max-width:320px">
+      <button id="logo-clear" class="btn ghost">Clear Logo</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <img id="logo-preview" alt="Logo preview" style="width:48px;height:48px;border-radius:8px;border:1px solid rgba(0,255,245,.2);display:none">
+      <span id="logo-status" style="opacity:.8"></span>
+    </div>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+// Persist photo in localStorage
+const key='cr-dev-photo';
+const img=document.getElementById('dev-photo');
+const ph=document.getElementById('dev-placeholder');
+const saved=localStorage.getItem(key);
+if(saved){ img.src=saved; img.style.display='block'; if(ph) ph.style.display='none'; }
+document.getElementById('dev-upload').addEventListener('change', (e)=>{
+  const file=e.target.files && e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{ localStorage.setItem(key, reader.result); img.src=reader.result; img.style.display='block'; if(ph) ph.style.display='none'; };
+  reader.readAsDataURL(file);
+});
+// Particles
+document.addEventListener('DOMContentLoaded', async ()=>{
+  if(window.tsParticles){
+    await tsParticles.load({ id:'particles', options:{
+      background:{ color:{ value:'transparent'} },
+      particles:{ number:{ value:40 }, size:{ value:{min:1,max:3}}, move:{ enable:true, speed:1 }, links:{ enable:true, color:'#00fff5', opacity:0.25 }, color:{ value:'#00fff5' }},
+      fullScreen:{ enable:false }
+    }});
+  }
+});
+// Logo uploader
+const lkey='cr-logo';
+const lp=document.getElementById('logo-preview');
+const ls=document.getElementById('logo-status');
+const existing=localStorage.getItem(lkey); if(existing){ lp.src=existing; lp.style.display='block'; if(ls) ls.textContent='Logo loaded'; }
+document.getElementById('logo-upload').addEventListener('change', (e)=>{
+  const file=e.target.files&&e.target.files[0]; if(!file) return; const r=new FileReader(); r.onload=()=>{ localStorage.setItem(lkey, r.result); lp.src=r.result; lp.style.display='block'; if(ls) ls.textContent='Logo saved locally'; }; r.readAsDataURL(file);
+});
+document.getElementById('logo-clear').addEventListener('click', ()=>{ localStorage.removeItem(lkey); if(lp){ lp.src=''; lp.style.display='none'; } if(ls) ls.textContent='Logo cleared'; });
+</script>
+</body></html>

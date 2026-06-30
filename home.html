@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CR Portal – Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tsparticles@3/tsparticles.bundle.min.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="fire">
+<div id="site-header"></div>
+<div id="particles" style="position:fixed;inset:0;z-index:-1"></div>
+<section class="hero container" data-aos="fade-up">
+  <div>
+    <h1 class="title">Hello! I’m V. Manoj, Class Representative of B.Tech CSE - 2nd Year, Takshashila University.</h1>
+    <p class="subtitle">Leader | Organizer | Innovator | Coder</p>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="announcements.html">Announcements</a>
+      <a class="btn ghost" href="assignments.html">Assignments</a>
+      <a class="btn ghost" href="events.html">Events</a>
+      <a class="btn" href="feedback.html">Feedback</a>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <div class="ticker"><span class="item">Leadership is not about position, it’s about responsibility.</span></div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div id="quote-display">Code your future, lead your class.</div>
+    <button id="new-quote" class="btn ghost">✨ New Quote</button>
+  </div>
+  <script>
+  const quotes=[
+    'Leadership is action, not position.',
+    'Small steps lead to big achievements.',
+    'Code your future, lead your class.',
+    'Discipline is the bridge between goals and success.',
+    'Be the CR who inspires change.'
+  ];
+  document.getElementById('new-quote').addEventListener('click',()=>{
+    const random=Math.floor(Math.random()*quotes.length);
+    document.getElementById('quote-display').innerText=quotes[random];
+  });
+  // Particles init
+  document.addEventListener('DOMContentLoaded', async ()=>{
+    if(window.tsParticles){
+      await tsParticles.load({ id:'particles', options:{
+        background:{ color:{ value:'transparent'} },
+        particles:{ number:{ value:60 }, size:{ value:{min:1,max:3}}, move:{ enable:true, speed:1 }, links:{ enable:true, color:'#00fff5', opacity:0.3 } , color:{ value:'#00fff5' }},
+        fullScreen:{ enable:false }
+      }});
+    }
+  });
+  </script>
+</section>
+<section class="section container grid cols-2" data-aos="fade-up">
+  <div class="card hover">
+    <h3>Takshashila University</h3>
+    <p>Located at Ongur, Tindivanam, Tamil Nadu, an emerging hub for innovation and technology-driven education.</p>
+  </div>
+  <div class="card hover">
+    <h3>Quick Overview</h3>
+    <p>Explore announcements, assignments, events, resources, and more — all curated by your CR.</p>
+  </div>
+</section>
+<div id="site-footer"></div>
+</body></html>

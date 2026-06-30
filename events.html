@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Events & Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="fire">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Events & Gallery</h2>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="ev-search" class="input" placeholder="Search by fest, college, city...">
+      <select id="ev-city" class="input" style="max-width:200px"><option value="">All Cities</option><option>Chennai</option><option>Coimbatore</option><option>Erode</option><option>Vellore</option><option>Bengaluru</option><option>Thrissur</option><option>Eluru</option><option>Hosur</option></select>
+      <select id="ev-state" class="input" style="max-width:200px"><option value="">All States</option><option>Tamil Nadu</option><option>Andhra Pradesh</option><option>Kerala</option><option>Karnataka</option><option>Goa</option><option>Assam</option><option>Delhi</option><option>Maharashtra</option></select>
+      <select id="ev-type" class="input" style="max-width:220px"><option value="">All Types</option><option>Technical Symposium</option><option>Hackathon</option><option>Workshop</option><option>Conference</option><option>Sports Festival</option><option>Cultural Fest</option><option>Training</option><option>Seminar</option></select>
+      <input id="ev-date" class="input" type="month" style="max-width:160px">
+      <button id="ev-clear" class="btn ghost">Clear</button>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Featured</h3>
+    <div id="ev-featured" class="grid cols-3"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Upcoming College/Campus Fests (Nov 2025)</h3>
+    <div id="ev-nov" class="grid cols-3"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Chennai October 2025 Top Events</h3>
+    <div id="ev-chennai" class="grid cols-3"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>State-wise</h3>
+    <details open><summary><strong>Tamil Nadu</strong></summary><div id="ev-tn" class="grid cols-3" style="margin-top:8px"></div></details>
+    <details><summary><strong>Andhra Pradesh</strong></summary><div id="ev-ap" class="grid cols-3" style="margin-top:8px"></div></details>
+    <details><summary><strong>Kerala</strong></summary><div id="ev-ke" class="grid cols-3" style="margin-top:8px"></div></details>
+    <details><summary><strong>Karnataka (Bengaluru Top)</strong></summary><div id="ev-ka" class="grid cols-3" style="margin-top:8px"></div></details>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>IIT Events</h3>
+    <div id="ev-iit" class="grid cols-3"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>CSE Competitions (Oct 2025)</h3>
+    <div id="ev-cse" class="grid cols-3"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Gallery</h3>
+    <div class="grid cols-3" id="gallery"></div>
+  </div>
+</section>
+<div id="site-footer"></div>
+<div class="lightbox" id="lightbox"><button class="close" id="lb-close">Close ✖</button><img id="lb-img" alt="preview"></div>
+<script>
+// Lightbox
+ const lb=document.getElementById('lightbox');
+ const lbImg=document.getElementById('lb-img');
+ document.getElementById('gallery').addEventListener('click',(e)=>{
+   const img=e.target.closest('img'); if(!img) return; lbImg.src=img.src; lb.classList.add('open');
+ });
+ document.getElementById('lb-close').addEventListener('click',()=>lb.classList.remove('open'));
+ lb.addEventListener('click',(e)=>{ if(e.target===lb) lb.classList.remove('open'); });
+
+// Data model
+const DATA=[
+  {t:'SRM Smart Park Hackathon 2025', type:'Hackathon', date:'2025-10-28', city:'Chennai', state:'Tamil Nadu', link:'https://www.srmist.edu.in/'},
+  {t:'Infovista 2025 (SSN College of Engineering)', type:'Technical Symposium', date:'2025-10-28', city:'Chennai', state:'Tamil Nadu', link:'https://www.ssn.edu.in/'},
+  {t:"IBM Qiskit Hands-on Workshop 2025 (Anna University)", type:'Workshop', date:'2025-10-29', city:'Chennai', state:'Tamil Nadu', link:'https://www.annauniv.edu/'},
+  {t:'TechXAura 2K25 (Sathyabama)', type:'Technical Symposium', date:'2025-10-31', city:'Chennai', state:'Tamil Nadu', link:'https://www.sathyabama.ac.in/'},
+  {t:"NEXAURA'25 (Sri Sairam Engineering College)", type:'Technical Symposium', date:'2025-11-01', city:'Chennai', state:'Tamil Nadu', link:'https://sairam.edu.in/'},
+  {t:'AI and Agentic AI Workshop 2025 (Hindustan Institute of Technology & Science)', type:'Workshop', date:'2025-11-01', city:'Chennai', state:'Tamil Nadu', link:'https://hindustanuniv.ac.in/'},
+  {t:'PSG Tech Summit 2025', type:'Conference', date:'2025-11-05', city:'Coimbatore', state:'Tamil Nadu', link:'https://www.psgtech.edu/'},
+  {t:'CIT HackFest 2025', type:'Hackathon', date:'2025-11-08', city:'Coimbatore', state:'Tamil Nadu', link:'https://www.cit.edu.in/'},
+  {t:'Kumaraguru Innovate 2025', type:'Technical Symposium', date:'2025-11-12', city:'Coimbatore', state:'Tamil Nadu', link:'https://www.kct.ac.in/'},
+  {t:'VIT Chennai VITopia 2025', type:'Cultural Fest', date:'2025-11-15', city:'Chennai', state:'Tamil Nadu', link:'https://chennai.vit.ac.in/'},
+  {t:'Thiagarajar CSE Colloquium 2025', type:'Seminar', date:'2025-11-18', city:'Madurai', state:'Tamil Nadu', link:'https://www.tce.edu/'},
+  {t:'Amrita CyberSec Day 2025', type:'Workshop', date:'2025-11-20', city:'Coimbatore', state:'Tamil Nadu', link:'https://www.amrita.edu/campus/coimbatore/'},
+  {t:'Great Indian Hackathon 2025', type:'Hackathon', date:'2025-12-01', city:'Thrissur', state:'Kerala'},
+  {t:"National Students' Space Challenge 2025", type:'Technical Fest', date:'2025-11-07', city:'Kharagpur', state:'West Bengal'},
+  {t:'Spirit, IIT Guwahati 2025', type:'Sports Festival', date:'2025-10-30', city:'Guwahati', state:'Assam'},
+  {t:'10th International Conference on Computer Vision & Image Processing 2025', type:'International Conference', date:'2025-12-10', city:'Rupnagar', state:'Punjab'},
+  {t:'Third International Conference on Intelligent Systems ... 2025', type:'International Conference', date:'2025-12-01', city:'Bengaluru', state:'Karnataka'}
+];
+function evCard(e){ const btn=e.link? `<a class='btn ghost' href='${e.link}' target='_blank' rel='noopener'>Visit</a>`:''; return `<div class='card hover'><div class='subtitle' style='font-size:12px;opacity:.8'>${new Date(e.date).toLocaleDateString()}</div><h4>${e.t}</h4><div class='subtitle' style='font-size:12px;opacity:.8'>${e.city||''}${e.city&&e.state?' • ':''}${e.state||''}</div><div class='tag'>${e.type}</div>${btn?`<div style="margin-top:8px">${btn}</div>`:''}</div>`; }
+function renderBuckets(){
+  const featured=DATA.slice(0,6);
+  document.getElementById('ev-featured').innerHTML=featured.map(evCard).join('');
+  const nov=DATA.filter(x=>x.date.startsWith('2025-11')); document.getElementById('ev-nov').innerHTML=nov.map(evCard).join('');
+  const ch=DATA.filter(x=>x.city==='Chennai' && x.date.startsWith('2025-10')); document.getElementById('ev-chennai').innerHTML=ch.map(evCard).join('');
+  const tn=DATA.filter(x=>x.state==='Tamil Nadu'); document.getElementById('ev-tn').innerHTML=tn.map(evCard).join('');
+  const ap=DATA.filter(x=>x.state==='Andhra Pradesh'); document.getElementById('ev-ap').innerHTML=ap.map(evCard).join('');
+  const ke=DATA.filter(x=>x.state==='Kerala'); document.getElementById('ev-ke').innerHTML=ke.map(evCard).join('');
+  const ka=DATA.filter(x=>x.state==='Karnataka'); document.getElementById('ev-ka').innerHTML=ka.map(evCard).join('');
+  const iit=DATA.filter(x=>/IIT|Kharagpur|Guwahati|Ropar/i.test(x.t)); document.getElementById('ev-iit').innerHTML=iit.map(evCard).join('');
+  const cse=DATA.filter(x=>/Hackathon|Workshop|Technical|Conference/i.test(x.type)); document.getElementById('ev-cse').innerHTML=cse.map(evCard).join('');
+}
+renderBuckets();
+
+// Filters
+function applyFilters(){
+  const q=(document.getElementById('ev-search').value||'').toLowerCase();
+  const city=document.getElementById('ev-city').value;
+  const state=document.getElementById('ev-state').value;
+  const type=document.getElementById('ev-type').value;
+  const ym=(document.getElementById('ev-date').value||'');
+  const res=DATA.filter(x=>{
+    if(q && !(x.t+' '+(x.city||'')+' '+(x.state||'')).toLowerCase().includes(q)) return false;
+    if(city && x.city!==city) return false;
+    if(state && x.state!==state) return false;
+    if(type && x.type!==type) return false;
+    if(ym && !x.date.startsWith(ym)) return false;
+    return true;
+  });
+  const hosts=['ev-featured','ev-nov','ev-chennai','ev-tn','ev-ap','ev-ke','ev-ka','ev-iit','ev-cse'];
+  hosts.forEach(id=>{ document.getElementById(id).innerHTML=res.map(evCard).join(''); });
+}
+['ev-search','ev-city','ev-state','ev-type','ev-date'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', applyFilters); });
+document.getElementById('ev-clear').addEventListener('click',()=>{ ['ev-search','ev-city','ev-state','ev-type','ev-date'].forEach(id=>{ const el=document.getElementById(id); if(!el) return; if(el.tagName==='INPUT') el.value=''; else el.value=''; }); renderBuckets(); });
+
+// Gallery
+document.getElementById('gallery').innerHTML = [
+  'https://picsum.photos/seed/expo/500/300','https://picsum.photos/seed/hack/500/300','https://picsum.photos/seed/workshop/500/300'
+].map(src=>`<div class="card hover"><img src="${src}" alt="Gallery"></div>`).join('');
+</script>
+</body></html>

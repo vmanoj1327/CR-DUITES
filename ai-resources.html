@@ -1,0 +1,238 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Free Studies & Access</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="false" class="leaf">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>AI Free Studies & Access</h2>
+  <p class="subtitle">Student-safe, privacy-aware AI tools and open-access learning resources.</p>
+  <div class="card">
+    <div class="grid cols-3" id="ai-tools"></div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card" style="max-width:900px;margin-inline:auto">
+    <h3>AI-Generated Study Notes</h3>
+    <p class="subtitle">Enter a topic and get a short summary (placeholder). Example: Operating System Deadlock</p>
+    <div style="display:grid;gap:8px">
+      <input id="sn-topic" class="input" placeholder="Enter topic (e.g., Operating System Deadlock)">
+      <button id="sn-generate" class="btn">Generate</button>
+      <textarea id="sn-output" class="input" rows="6" placeholder="Summary will appear here..."></textarea>
+    </div>
+  </div>
+  <script>
+  (function(){
+    function summarize(t){
+      const s=(t||'').toLowerCase();
+      if(s.includes('deadlock')) return 'Deadlock occurs when a set of processes are blocked because each process is holding a resource and waiting for another. Key conditions: mutual exclusion, hold and wait, no preemption, circular wait. Avoidance, prevention, detection & recovery are common strategies.';
+      if(s.includes('os ')||s.includes('operating system')) return 'An Operating System manages hardware and software resources, providing services like process management, memory, file systems, I/O, and security.';
+      if(s.includes('oops')) return 'OOP is a paradigm based on objects/classes emphasizing encapsulation, inheritance, abstraction, and polymorphism.';
+      if(s.includes('mpmc')) return 'MPMC covers microprocessors and microcontrollers: instruction sets, interfacing, memory, and peripheral control.';
+      if(s.includes('probability')||s.includes('statistics')) return 'Probability & Statistics analyze uncertainty: distributions, sampling, estimation, hypothesis testing, regression.';
+      return 'Summary: Key definitions, why it matters, 3–5 bullet highlights, and 1 example. (Connect real AI later via API.)';
+    }
+    const btn=document.getElementById('sn-generate');
+    if(btn){ btn.addEventListener('click',()=>{
+      const topic=(document.getElementById('sn-topic').value||'').trim();
+      if(!topic) return;
+      document.getElementById('sn-output').value=summarize(topic);
+    }); }
+  })();
+  </script>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card" style="max-width:900px;margin-inline:auto">
+    <h3>Subject Quick Generator</h3>
+    <p class="subtitle">Select a subject to generate mini-notes, suggested topics, and helpful links.</p>
+    <div class="grid cols-3" style="align-items:end">
+      <div>
+        <label>Subject</label>
+        <select id="sqg-sub" class="input">
+          <option value="JAVA">JAVA</option>
+          <option value="MPMC">MPMC</option>
+          <option value="FAI">FAI</option>
+          <option value="PS">PS</option>
+          <option value="BE">BE</option>
+          <option value="OOPS">OOPS</option>
+        </select>
+      </div>
+      <div>
+        <label>Custom Topic (optional)</label>
+        <input id="sqg-topic" class="input" placeholder="e.g., Threads, 8086 Addressing, Bayes Theorem">
+      </div>
+      <div>
+        <button id="sqg-go" class="btn">Generate</button>
+      </div>
+    </div>
+    <div id="sqg-out" style="margin-top:12px"></div>
+  </div>
+  <script>
+  (function(){
+    const DATA={
+      'JAVA':{
+        blurb:'Core Java covers syntax, OOP, collections, exceptions, threads, I/O, JDBC. Focus on problem-solving and clean design.',
+        topics:['Collections vs Arrays','Exception Handling','Multithreading & Synchronization','JDBC Basics','Streams & Lambdas'],
+        links:[
+          {t:'Oracle Java Docs', u:'https://docs.oracle.com/javase/8/docs/'},
+          {t:'Baeldung Java', u:'https://www.baeldung.com/'},
+          {t:'Java TutorialsPoint', u:'https://www.tutorialspoint.com/java/index.htm'}
+        ]
+      },
+      'MPMC':{
+        blurb:'Microprocessors & Microcontrollers: 8086/8088, 8051, instruction set, memory-mapped I/O, interfacing, timers, interrupts.',
+        topics:['8086 Addressing Modes','Assembly Subroutines','8255 PPI Interfacing','8051 Timers/Serial','ADC/DAC Interfacing'],
+        links:[
+          {t:'8086 Guide', u:'https://www.geeksforgeeks.org/8086-microprocessor/'},
+          {t:'8051 Basics', u:'https://www.8051projects.net/'},
+          {t:'Intel Manuals', u:'https://www.intel.com/content/www/us/en/content-details/671522/intel-8086-microprocessor.html'}
+        ]
+      },
+      'FAI':{
+        blurb:'Fundamentals of AI: search, knowledge representation, logic, probability, learning basics, and applications.',
+        topics:['State Space Search','Heuristics & A*','Propositional/First-Order Logic','Bayesian Networks','Intro to ML'],
+        links:[
+          {t:'AI Notes (Berkeley)', u:'https://inst.eecs.berkeley.edu/~cs188/'},
+          {t:'AIMA Book Site', u:'https://aima.cs.berkeley.edu/'},
+          {t:'Khan Academy Probability', u:'https://www.khanacademy.org/math/statistics-probability'}
+        ]
+      },
+      'PS':{
+        blurb:'Probability & Statistics: distributions, estimation, hypothesis testing, regression, correlation, and sampling.',
+        topics:['Random Variables','Normal/Binomial/Poisson','Confidence Intervals','t/z tests','Linear Regression'],
+        links:[
+          {t:'Statistics Notes', u:'https://www.statlect.com/'},
+          {t:'OpenIntro Statistics', u:'https://www.openintro.org/book/os/'},
+          {t:'Khan Academy Stats', u:'https://www.khanacademy.org/math/statistics-probability'}
+        ]
+      },
+      'BE':{
+        blurb:'Basic Electrical: circuits, KCL/KVL, AC/DC analysis, transformers, machines, and safety fundamentals.',
+        topics:['Ohm & Kirchhoff Laws','Nodal/Loop Analysis','AC Phasors','Transformers','3-Phase Basics'],
+        links:[
+          {t:'All About Circuits', u:'https://www.allaboutcircuits.com/'},
+          {t:'Electrical4U', u:'https://www.electrical4u.com/'},
+          {t:'CircuitLab', u:'https://www.circuitlab.com/'}
+        ]
+      },
+      'OOPS':{
+        blurb:'Object-Oriented concepts: classes/objects, inheritance, polymorphism, abstraction, encapsulation, design principles.',
+        topics:['SOLID Principles','UML Basics','Interfaces vs Abstract Classes','Design Patterns (GoF)','Object Lifecycle'],
+        links:[
+          {t:'Refactoring.Guru', u:'https://refactoring.guru/'},
+          {t:'UML Tutorial', u:'https://www.uml-diagrams.org/uml-25-diagrams.html'},
+          {t:'Design Patterns', u:'https://sourcemaking.com/design_patterns'}
+        ]
+      }
+    };
+    function tpl(sub, custom){
+      const d=DATA[sub]; if(!d) return '';
+      const head=custom? `<div class='subtitle' style='margin-bottom:6px'>Topic: ${custom}</div>`:'';
+      const lis=d.topics.map(x=>`<li>${x}</li>`).join('');
+      const links=d.links.map(l=>`<li><a href='${l.u}' target='_blank' rel='noopener'>${l.t}</a></li>`).join('');
+      return `<div>
+        ${head}
+        <div class='card'>
+          <h4 style='margin:0 0 8px'>${sub}</h4>
+          <div class='subtitle'>${d.blurb}</div>
+          <h5 style='margin:10px 0 6px'>Suggested Topics</h5>
+          <ul>${lis}</ul>
+          <h5 style='margin:10px 0 6px'>Helpful Links</h5>
+          <ul>${links}</ul>
+        </div>
+      </div>`;
+    }
+    const go=document.getElementById('sqg-go');
+    if(go){ go.addEventListener('click',()=>{
+      const sub=document.getElementById('sqg-sub').value;
+      const topic=(document.getElementById('sqg-topic').value||'').trim();
+      document.getElementById('sqg-out').innerHTML=tpl(sub, topic);
+    }); }
+  })();
+  </script>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Books and AI Theory</h3>
+    <ul>
+      <li><strong>Deep Learning</strong> by Goodfellow, Bengio, Courville — <a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener">deeplearningbook.org</a></li>
+      <li><strong>Reinforcement Learning: An Introduction</strong> by Sutton & Barto — <a href="http://incompleteideas.net/book/the-book-2nd.html" target="_blank" rel="noopener">free online</a></li>
+      <li><strong>arXiv.org</strong> — open-access papers — <a href="https://arxiv.org/" target="_blank" rel="noopener">arxiv.org</a></li>
+      <li>University repositories via <strong>Google Scholar</strong> — <a href="https://scholar.google.com/" target="_blank" rel="noopener">scholar.google.com</a></li>
+      <li>CRC Press <strong>AI & ML FreeBook</strong> — beginner friendly</li>
+    </ul>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>AI Tools for Studying</h3>
+    <div class="grid cols-2">
+      <div>
+        <h4>Writing & Research</h4>
+        <ul>
+          <li><a href="https://www.grammarly.com/students" target="_blank" rel="noopener">Grammarly</a></li>
+          <li><a href="https://quillbot.com" target="_blank" rel="noopener">QuillBot</a></li>
+          <li><a href="https://notebooklm.google.com" target="_blank" rel="noopener">NotebookLM</a></li>
+          <li><a href="https://www.semanticscholar.org/" target="_blank" rel="noopener">Semantic Scholar</a></li>
+          <li><a href="https://elicit.org" target="_blank" rel="noopener">Elicit</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Note-taking & Org</h4>
+        <ul>
+          <li><a href="https://www.notion.so/product/ai" target="_blank" rel="noopener">Notion AI</a></li>
+          <li><a href="https://otter.ai/" target="_blank" rel="noopener">Otter.ai</a></li>
+          <li><a href="https://fireflies.ai/" target="_blank" rel="noopener">Fireflies.ai</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Interactive Learning</h4>
+        <ul>
+          <li><a href="https://quizlet.com/" target="_blank" rel="noopener">Quizlet</a></li>
+          <li><a href="https://socratic.google.com/" target="_blank" rel="noopener">Socratic</a></li>
+          <li><a href="https://www.canva.com/ai/" target="_blank" rel="noopener">Canva AI</a></li>
+          <li><a href="https://slidesgo.com/ai" target="_blank" rel="noopener">Slidesgo AI</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Math & Science</h4>
+        <ul>
+          <li><a href="https://www.wolframalpha.com/" target="_blank" rel="noopener">Wolfram Alpha</a></li>
+          <li><a href="https://www.symbolab.com/" target="_blank" rel="noopener">Symbolab</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Popular AI Access</h3>
+    <div class="grid cols-3">
+      <a class="btn ghost" href="https://chat.openai.com" target="_blank" rel="noopener">ChatGPT</a>
+      <a class="btn ghost" href="https://ai.facebook.com/" target="_blank" rel="noopener">Meta AI</a>
+      <a class="btn ghost" href="https://www.perplexity.ai/" target="_blank" rel="noopener">Perplexity</a>
+      <a class="btn ghost" href="https://kimi.moonshot.cn/" target="_blank" rel="noopener">Kimi AI</a>
+      <a class="btn ghost" href="https://www.cursor.com/" target="_blank" rel="noopener">Cursor AI</a>
+      <a class="btn ghost" href="https://www.krea.ai/" target="_blank" rel="noopener">Krea AI</a>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Student Safety & Data Privacy</h3>
+    <ul>
+      <li>Prefer tools that do not use your inputs for training without consent.</li>
+      <li>Anonymize sensitive data before uploading.</li>
+      <li>Follow your institution’s policy and disclose AI use where required.</li>
+      <li>Always verify AI outputs and cite reliable sources.</li>
+    </ul>
+  </div>
+</section>
+<div id="site-footer"></div>
+</body></html>

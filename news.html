@@ -1,0 +1,354 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News & Scholarships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="false" class="book">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Tamil Nadu Headlines</h2>
+  <div class="card">
+    <div id="news-ticker" class="ticker"></div>
+  </div>
+   </section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Judicial News — Live Headlines</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <select id="j-source" class="input" style="min-width:220px">
+        <option value="hindu">The Hindu — Legal / National</option>
+        <option value="toi">Times of India — Law</option>
+        <option value="indiatoday">India Today — Legal</option>
+        <option value="livemint">LiveMint — Legal</option>
+        <option value="deccanchronicle">Deccan Chronicle — South</option>
+        <option value="ndtv">NDTV — India Legal</option>
+        <option value="barandbench">Bar & Bench — Legal News</option>
+        <option value="dailythanthi">Daily Thanthi (Tamil)</option>
+        <option value="dinamani">Dinamani (Tamil)</option>
+        <option value="dinamalar">Dinamalar (Tamil)</option>
+        <option value="thinakaran">Thinakaran (Tamil)</option>
+        <option value="maalaimurasu">Maalai Murasu (Tamil)</option>
+      </select>
+      <input id="j-custom" class="input" type="url" placeholder="Paste custom RSS URL" style="flex:1;min-width:240px">
+      <select id="j-interval" class="input" style="min-width:160px">
+        <option value="0">No auto-refresh</option>
+        <option value="300000">Every 5 min</option>
+        <option value="900000">Every 15 min</option>
+        <option value="1800000">Every 30 min</option>
+      </select>
+      <button id="j-load" class="btn">Load</button>
+    </div>
+    <div id="j-feed" class="grid cols-2"></div>
+    <div class="subtitle" style="margin-top:8px">Note: Some sources may block direct RSS due to CORS; a public parser is used as fallback.</div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>College & Education News — Live Headlines</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <select id="e-source" class="input" style="min-width:220px">
+        <option value="ugc">UGC — Updates</option>
+        <option value="aicte">AICTE — News</option>
+        <option value="hinduEdu">The Hindu — Education</option>
+        <option value="ieEdu">Indian Express — Education</option>
+        <option value="ndtvEdu">NDTV — Education</option>
+        <option value="toiEdu">Times of India — Education</option>
+      </select>
+      <input id="e-custom" class="input" type="url" placeholder="Paste custom Education RSS URL" style="flex:1;min-width:240px">
+      <select id="e-interval" class="input" style="min-width:160px">
+        <option value="0">No auto-refresh</option>
+        <option value="300000">Every 5 min</option>
+        <option value="900000">Every 15 min</option>
+        <option value="1800000">Every 30 min</option>
+      </select>
+      <button id="e-load" class="btn">Load</button>
+    </div>
+    <div id="e-feed" class="grid cols-2"></div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Scholarships – Detailed List</h3>
+    <div class="grid cols-2">
+      <div>
+        <h4>Government & Central</h4>
+        <ul>
+          <li><strong>National Scholarship Portal (NSP)</strong> — central schemes portal. <a target="_blank" rel="noopener" href="https://scholarships.gov.in/">scholarships.gov.in</a></li>
+          <li><strong>AICTE Pragati (Girls)</strong> — technical education support. <a target="_blank" rel="noopener" href="https://www.aicte-india.org/schemes/students-development-schemes">AICTE</a></li>
+          <li><strong>AICTE Saksham (Differently Abled)</strong> — assistance for technical students. <a target="_blank" rel="noopener" href="https://www.aicte-india.org/schemes/students-development-schemes">AICTE</a></li>
+          <li><strong>UGC Ishan Uday</strong> — NE region students. <a target="_blank" rel="noopener" href="https://www.ugc.gov.in/">ugc.gov.in</a></li>
+          <li><strong>Minority Scholarships</strong> — Pre/Post-Matric, Merit-cum-Means via NSP.</li>
+        </ul>
+        <h4>Tamil Nadu (State)</h4>
+        <ul>
+          <li><strong>Adi Dravidar & Tribal Welfare</strong> — Post-Matric, fee concessions. <a target="_blank" rel="noopener" href="https://www.tn.gov.in/ta/department/30">tn.gov.in</a></li>
+          <li><strong>BC/MBC/DNC Welfare</strong> — scholarships & hostels. <a target="_blank" rel="noopener" href="https://www.tn.gov.in/bcmbcmw/">bcmbcmw.tn.gov.in</a></li>
+          <li><strong>Chief Minister Merit Scholarship</strong> — merit-based support (check university/DoHE notices).</li>
+          <li><strong>Sports/Art/Ex-Servicemen Quotas</strong> — institute-level fee waivers; check college office.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Private/Institutional</h4>
+        <ul>
+          <li><strong>Foundation Grants</strong> — Reliance, Tata Trusts, etc. Announced seasonally.</li>
+          <li><strong>CSR/Industry</strong> — Hackathons, fellowships, stipends (monitor company portals).</li>
+          <li><strong>College Merit/Need</strong> — tuition waivers, best-outgoing awards; watch notice board.</li>
+        </ul>
+        <h4>Application Checklist</h4>
+        <ul>
+          <li>Community & Income certificate (latest)</li>
+          <li>Bonafide/Admission letter, Fee structure</li>
+          <li>Previous marksheets, Bank passbook, Aadhaar</li>
+          <li>Keep PDFs under 1–2 MB, clear scans</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Education Loans – Banks & Links</h3>
+    <p class="subtitle">Compare interest, collateral, moratorium, and subsidy options. Use Vidya Lakshmi to apply to multiple banks.</p>
+    <div class="grid cols-3">
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.educationloanportal.com/">Vidya Lakshmi Portal</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://sbi.co.in/web/personal-banking/loans/education-loans">SBI Scholar Loan</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://canarabank.com/loan/education-loans">Canara Bank</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.unionbankofindia.co.in/english/education-loans.aspx">Union Bank</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.bankofbaroda.in/personal-banking/loans/education-loan">Bank of Baroda</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.indianbank.in/personal-banking/loans/education-loan/">Indian Bank</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.axisbank.com/retail/loans/education-loan/features-benefits">Axis Bank</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.hdfcbank.com/personal/borrow/popular-loans/education-loan">HDFC Bank</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.iob.in/loans/personal/education-loan">Indian Overseas Bank</a>
+    </div>
+    <h4 style="margin-top:12px">Key Points</h4>
+    <ul>
+      <li>Look for moratorium: course period + 6–12 months</li>
+      <li>Interest subsidy for eligible EWS categories (check CSIS)</li>
+      <li>Lower rates for top institutions; ask for concessions</li>
+      <li>Maintain co-borrower CIBIL, simple documentation</li>
+    </ul>
+    <div class="grid cols-2">
+      <div>
+        <h4>Required Documents</h4>
+        <ul>
+          <li>Admission letter, Fee structure</li>
+          <li>KYC of student & co-borrower, Income proof</li>
+          <li>Academic records, Collateral docs (if any)</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Subsidy & Support</h4>
+        <ul>
+          <li><a target="_blank" rel="noopener" href="https://www.vidyalakshmi.co.in/">Vidya Lakshmi</a> multi-bank apply</li>
+          <li><a target="_blank" rel="noopener" href="https://financialservices.gov.in/">MoF Education Loan Subsidy (CSIS)</a></li>
+          <li>State schemes via cooperative banks</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Latest College & State Updates</h3>
+    <div id="news-list" class="grid cols-2"></div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Scholarships & Bank Loan Tips</h3>
+    <ul>
+      <li><strong>Government of Tamil Nadu Scholarships</strong> — Check eligibility and deadlines on official portals.</li>
+      <li><strong>National Scholarship Portal (NSP)</strong> — Apply for central schemes.</li>
+      <li><strong>Educational Bank Loans</strong> — Compare interest rates; prefer schemes with moratorium and interest subsidy.</li>
+      <li><strong>Institutional Aid</strong> — Watch your college site for fee waivers/merit awards.</li>
+      <li><strong>Tips</strong> — Keep income certificate, community certificate, and mark sheets scanned and ready.</li>
+    </ul>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Sources</h3>
+    <div class="grid cols-3">
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.dailythanthi.com/">Dina Thanthi</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.thinakaran.lk/">Thinakaran</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.hindustantimes.com/">Hindustan Times</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.thehindu.com/">The Hindu</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.indiatoday.in/">India Today</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.newindianexpress.com/">New Indian Express</a>
+    </div>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+(function(){
+  async function fetchRSS(url){
+    const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url);
+    const r=await fetch(api); if(!r.ok) throw new Error('Failed'); return r.json();
+  }
+  function jSource(key){
+    switch(key){
+      case 'hindu': return 'https://www.thehindu.com/news/national/?service=rss';
+      case 'toi': return 'https://timesofindia.indiatimes.com/rssfeeds/78426038.cms';
+      case 'indiatoday': return 'https://www.indiatoday.in/rss/1206578';
+      case 'livemint': return 'https://www.livemint.com/rss/politics';
+      case 'deccanchronicle': return 'https://www.deccanchronicle.com/rss_feed';
+      case 'ndtv': return 'https://feeds.feedburner.com/ndtvnews-india-news';
+      case 'barandbench': return 'https://www.barandbench.com/feed';
+      case 'dailythanthi':
+      case 'dinamani':
+      case 'dinamalar':
+      case 'thinakaran':
+      case 'maalaimurasu':
+        return 'https://www.thehindu.com/news/national/?service=rss';
+      default: return 'https://www.thehindu.com/news/national/?service=rss';
+    }
+  }
+  function eSource(key){
+    switch(key){
+      case 'ugc': return 'https://www.ugc.gov.in/rss';
+      case 'aicte': return 'https://www.aicte-india.org/feeds';
+      case 'hinduEdu': return 'https://www.thehindu.com/education/?service=rss';
+      case 'ieEdu': return 'https://indianexpress.com/section/education/feed/';
+      case 'ndtvEdu': return 'https://feeds.feedburner.com/ndtvnews-education';
+      case 'toiEdu': return 'https://timesofindia.indiatimes.com/rssfeeds/913168846.cms';
+      default: return 'https://indianexpress.com/section/education/feed/';
+    }
+  }
+  const jFeed=document.getElementById('j-feed');
+  const eFeed=document.getElementById('e-feed');
+  let jTimer=null, eTimer=null;
+  async function renderFeed(target,url){
+    target.innerHTML='<div class="subtitle">Loading…</div>';
+    try{
+      const data=await fetchRSS(url);
+      const items=(data.items||[]).slice(0,12);
+      if(items.length===0){ target.innerHTML='<div class="subtitle">No items. Try another source.</div>'; return; }
+      target.innerHTML=items.map(it=>`<div class='card'><a target='_blank' rel='noopener' href='${it.link}'>${it.title}</a><div class='subtitle' style='font-size:12px'>${new Date(it.pubDate||Date.now()).toLocaleString()}</div></div>`).join('');
+    }catch(_){ target.innerHTML='<div class="subtitle">Could not load (CORS/Network). Try links below.</div>'; }
+  }
+  function bind(){
+    document.getElementById('j-load').addEventListener('click',()=>{
+      const src=document.getElementById('j-source').value;
+      const custom=document.getElementById('j-custom').value.trim();
+      const url=custom||jSource(src);
+      renderFeed(jFeed,url);
+    });
+    document.getElementById('e-load').addEventListener('click',()=>{
+      const src=document.getElementById('e-source').value;
+      const custom=document.getElementById('e-custom').value.trim();
+      const url=custom||eSource(src);
+      renderFeed(eFeed,url);
+    });
+    document.getElementById('j-interval').addEventListener('change',(e)=>{
+      if(jTimer) { clearInterval(jTimer); jTimer=null; }
+      const ms=parseInt(e.target.value,10)||0; if(ms>0){ jTimer=setInterval(()=>{ document.getElementById('j-load').click(); }, ms); }
+    });
+    document.getElementById('e-interval').addEventListener('change',(e)=>{
+      if(eTimer) { clearInterval(eTimer); eTimer=null; }
+      const ms=parseInt(e.target.value,10)||0; if(ms>0){ eTimer=setInterval(()=>{ document.getElementById('e-load').click(); }, ms); }
+    });
+    renderFeed(jFeed,jSource('hindu'));
+    renderFeed(eFeed,eSource('ugc'));
+  }
+  bind();
+})();
+</script>
+<script>
+(function(){
+  // Simple rotating headlines dataset; rotates on refresh for variety
+  const HEADLINES=[
+    {t:'TN colleges announce rain-related holidays in select districts', tag:'Leave', ts:Date.now()},
+    {t:'State-level intercollege sports meet announced for November', tag:'Sports', ts:Date.now()},
+    {t:'Scholarship portal deadlines extended for SC/ST students', tag:'Scholarship', ts:Date.now()},
+    {t:'Major tech symposiums scheduled at SRM, Sairam this month', tag:'Events', ts:Date.now()},
+    {t:'University circular: internal assessment schedule updated', tag:'Exam', ts:Date.now()},
+  ];
+  const shuffled=[...HEADLINES].sort(()=>Math.random()-0.5);
+  const ticker=document.getElementById('news-ticker');
+  ticker.innerHTML = shuffled.map(x=>`<span class="item">${x.t}</span>`).join('');
+
+  const LIST=[
+    {t:'SRM releases updated fest calendar', src:'SRM', link:'#'},
+    {t:'Sairam College tech talk series announced', src:'Sairam', link:'#'},
+    {t:'Heavy rain alert: check district admin for college advisories', src:'TN Govt', link:'#'},
+    {t:'Merit-based scholarship window now open', src:'NSP', link:'#'},
+    {t:'Sports trials this week across universities', src:'Sports', link:'#'},
+  ];
+  const host=document.getElementById('news-list');
+  host.innerHTML = LIST.map(n=>`<div class='card'><div class='subtitle' style='font-size:12px;opacity:.8'>${n.src}</div><a href='${n.link}' target='_blank' rel='noopener'>${n.t}</a></div>`).join('');
+})();
+</script>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>TN News Channels</h3>
+    <div class="grid cols-3">
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.polimernews.com/">Polimer News</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://tamil.news18.com/">News18 Tamil</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.dailythanthi.com/videos">Thanthi TV</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.puthiyathalaimurai.com/">Puthiyathalaimurai</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.ns7.tv/">News7 Tamil</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.sunnewslive.in/">Sun News</a>
+    </div>
+  </div>
+  </section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Newspapers — Links & ePaper</h3>
+    <div class="grid cols-2">
+      <div class="card" style="padding:12px"><strong>The Hindu</strong><br><a target="_blank" rel="noopener" href="https://www.thehindu.com/">thehindu.com</a> | <a target="_blank" rel="noopener" href="https://epaper.thehindu.com/">ePaper</a></div>
+      <div class="card" style="padding:12px"><strong>Times of India</strong><br><a target="_blank" rel="noopener" href="https://timesofindia.indiatimes.com/">timesofindia.com</a> | <a target="_blank" rel="noopener" href="https://epaper.timesgroup.com/">ePaper</a></div>
+      <div class="card" style="padding:12px"><strong>India Today</strong><br><a target="_blank" rel="noopener" href="https://www.indiatoday.in/">indiatoday.in</a></div>
+      <div class="card" style="padding:12px"><strong>Daily Thanthi</strong><br><a target="_blank" rel="noopener" href="https://www.dailythanthi.com/">dailythanthi.com</a> | <a target="_blank" rel="noopener" href="https://epaper.dailythanthi.com/">ePaper</a></div>
+      <div class="card" style="padding:12px"><strong>Dinamani</strong><br><a target="_blank" rel="noopener" href="https://www.dinamani.com/">dinamani.com</a> | <a target="_blank" rel="noopener" href="https://epaper.dinamani.com/">ePaper</a></div>
+      <div class="card" style="padding:12px"><strong>Dinamalar</strong><br><a target="_blank" rel="noopener" href="https://www.dinamalar.com/">dinamalar.com</a> | <a target="_blank" rel="noopener" href="https://epaper.dinamalar.com/">ePaper</a></div>
+      <div class="card" style="padding:12px"><strong>Thinakaran</strong><br><a target="_blank" rel="noopener" href="https://thinakaran.lk/">thinakaran.lk</a></div>
+      <div class="card" style="padding:12px"><strong>Maalai Murasu</strong><br><a target="_blank" rel="noopener" href="https://www.maalaimurasu.in/">maalaimurasu.in</a></div>
+      <div class="card" style="padding:12px"><strong>Deccan Chronicle</strong><br><a target="_blank" rel="noopener" href="https://www.deccanchronicle.com/">deccanchronicle.com</a></div>
+      <div class="card" style="padding:12px"><strong>Bar & Bench</strong><br><a target="_blank" rel="noopener" href="https://www.barandbench.com/">barandbench.com</a></div>
+      <div class="card" style="padding:12px"><strong>NDTV</strong><br><a target="_blank" rel="noopener" href="https://www.ndtv.com/">ndtv.com</a></div>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>News Uploads Portal (Photos / Files)</h3>
+    <div id="nu-guard" class="subtitle" style="margin-bottom:8px">Upload images or files related to news. Stored locally in your browser.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <input id="nu-title" class="input" placeholder="Title">
+      <input id="nu-file" class="input" type="file" style="max-width:280px">
+      <button id="nu-save" class="btn">Save</button>
+    </div>
+    <div id="nu-list" class="grid cols-3"></div>
+  </div>
+</section>
+<script>
+(function(){
+  const KEY='cr-news-uploads';
+  function read(){ try{ return JSON.parse(localStorage.getItem(KEY))||[] }catch(_){ return [] } }
+  function write(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+  function to64(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); }); }
+  function iconFor(name){ const n=(name||'').toLowerCase(); if(/\.(png|jpg|jpeg|gif|webp|svg)$/i.test(n)) return '🖼️'; if(/\.(pdf)$/i.test(n)) return '📄'; if(/\.(mp4|mov|mkv)$/i.test(n)) return '🎬'; return '📎'; }
+  function card(x){ const isImg = x.mime && x.mime.startsWith('image/'); const media=isImg? `<img src='${x.data}' alt='' style='width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:6px'>` : `<div class='subtitle' style='font-size:42px;line-height:1'>${iconFor(x.name)}</div>`; return `<div class='card'><div class='subtitle' style='font-size:12px;opacity:.8'>${new Date(x.ts).toLocaleString()}</div>${media}<div style='font-weight:600'>${x.title||x.name||'Untitled'}</div><div style='display:flex;gap:8px;margin-top:8px;flex-wrap:wrap'><a class='btn ghost' download='${x.name||'file'}' href='${x.data}'>Download</a><button class='btn ghost' data-del='${x.ts}'>Delete</button></div></div>`; }
+  function render(){ const host=document.getElementById('nu-list'); const arr=read().sort((a,b)=>b.ts-a.ts); host.innerHTML=arr.map(card).join(''); }
+  render();
+  document.getElementById('nu-save').addEventListener('click', async ()=>{
+    const title=document.getElementById('nu-title').value.trim();
+    const f=document.getElementById('nu-file').files[0]; if(!f){ alert('Choose a file'); return; }
+    const data=await to64(f);
+    const item={ ts:Date.now(), title, name:f.name, mime:f.type, data };
+    const arr=read(); arr.push(item); write(arr);
+    document.getElementById('nu-title').value=''; document.getElementById('nu-file').value='';
+    render();
+  });
+  document.getElementById('nu-list').addEventListener('click', (e)=>{
+    const b=e.target.closest('button[data-del]'); if(!b) return; const ts=+b.getAttribute('data-del');
+    const arr=read().filter(x=>x.ts!==ts); write(arr); render();
+  });
+})();
+</script>
+</body></html>

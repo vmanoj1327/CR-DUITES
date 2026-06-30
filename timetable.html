@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Timetable (Editable)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="book">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Weekly Timetable (Editable Grid)</h2>
+  <p class="subtitle">Click any cell to edit. Changes are saved locally with version history (browser only).</p>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card" style="overflow:auto">
+    <table id="ttable">
+      <thead>
+        <tr>
+          <th>Day / Period</th>
+          <th>9:30–10:20</th>
+          <th>10:20–11:10</th>
+          <th>11:20–12:10</th>
+          <th>12:10–1:00</th>
+          <th>1:40–2:20</th>
+          <th>2:20–3:00</th>
+          <th>3:10–4:00</th>
+          <th>4:00–4:40</th>
+        </tr>
+      </thead>
+      <tbody id="tt-body"></tbody>
+    </table>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button id="tt-reset" class="btn ghost">Reset</button>
+      <button id="tt-undo" class="btn ghost">Undo</button>
+      <button id="tt-export" class="btn">Export JSON</button>
+      <button id="tt-alarm" class="btn ghost">Toggle Period Alarms</button>
+    </div>
+  </div>
+</section>
+<section class="section container grid cols-2" data-aos="fade-up">
+  <div class="card">
+    <h3>Meta</h3>
+    <ul>
+      <li>School: Computational Engineering</li>
+      <li>Program: B.Tech – CSE (General)</li>
+      <li>Batch: 2024–2028</li>
+      <li>Academic Year: 2025–2026</li>
+      <li>Year/Semester/Section: II / III / –</li>
+      <li>Venue: 324-8</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Staff & Courses</h3>
+    <small>Summarized from details you shared. You can refine later.</small>
+    <ul style="columns:2">
+      <li>PS — Probability and Statistics</li>
+      <li>MPMC — Microprocessor and Microcontroller</li>
+      <li>OOPS — Object Oriented Programming</li>
+      <li>BE — Biology for Engineers</li>
+      <li>FAI — Fundamentals of AI</li>
+      <li>JAVA — Java Programming</li>
+      <li>LIB — Library</li>
+      <li>SEM/PET — Seminar / Physical Training</li>
+      <li>LAB — OOPS/MPMC Lab</li>
+    </ul>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>CLASS TIMETABLE VERSION (new)</h3>
+    <ul>
+      <li>Faculty: FET</li>
+      <li>School: Computational Engineering</li>
+      <li>University: Takshashila University</li>
+      <li>Program: B.Tech - CSE</li>
+      <li>Batch: 2024–2028</li>
+      <li>Academic Year: 2025–2026</li>
+      <li>Year/Semester/Section: II / III / –</li>
+      <li>Venue: 324-8</li>
+      <li>Intervals: 11:10–11:20, Lunch 1:00–1:40, Short Break 3:00–3:10</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Course Codes and Names</h3>
+    <div class="grid cols-2">
+      <ul>
+        <li>124MAT371 — Probability and Statistics (PS)</li>
+        <li>U24ECB322 — Microprocessor and Microcontroller (MPMC)</li>
+        <li>1/24CEB321 — Object Oriented Programming Concepts (OOPS)</li>
+        <li>U24CET323 — Biology for Engineers (BE)</li>
+        <li>1/24CET324 — Fundamentals of Artificial Intelligence (FAI)</li>
+        <li>1/24CET305 — Java Programming (JAVA)</li>
+      </ul>
+      <ul>
+        <li>U24CEP304 — Mini Project-1 (MP)</li>
+        <li>OOPS LAB — Object Oriented Programming Concepts Laboratory</li>
+        <li>U24CEB321 — OOPS (Theory)</li>
+        <li>U24ECB322 — MPMC (Theory)</li>
+        <li>SEM — Seminar</li>
+        <li>PET — Physical Education Training</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>Teaching Staff</h3>
+    <ul style="columns:2">
+      <li>Mrs. G. Radha, AP/Maths</li>
+      <li>Mrs. A. Kanimozhi, AP/ECE</li>
+      <li>Dr. S. Vijayalakshmi, Prof/CSE</li>
+      <li>Dr. Yazhini, AP/CSE</li>
+      <li>Mr. E. Subash, AP/CSE</li>
+      <li>Mrs. G. Shanthini, AP/CSE</li>
+      <li>Mrs. M. Subathra, AP/CSE</li>
+    </ul>
+    <div class="subtitle" style="margin-top:6px">Batch Coordinator: Mrs. G. Shanthini, AP/CSE</div>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+(function(){
+  const KEY='cr-tt-v4';
+  const HIST='cr-tt-history';
+  const days=['MON','TUE','WED','THU','FRI','SAT'];
+  const cols=8;
+  const body=document.getElementById('tt-body');
+  function def(){ return days.map(d=>({day:d, cells:Array(cols).fill('')})); }
+  function read(){ try{ return JSON.parse(localStorage.getItem(KEY))||def(); }catch(_){ return def(); } }
+  function write(obj){ localStorage.setItem(KEY, JSON.stringify(obj)); pushHist(obj); }
+  function pushHist(obj){ const h=JSON.parse(localStorage.getItem(HIST)||'[]'); h.push({ts:Date.now(), data:obj}); localStorage.setItem(HIST, JSON.stringify(h.slice(-20))); }
+  function render(){
+    const data=read();
+    body.innerHTML=data.map(row=>{
+      const tds=row.cells.map((c,i)=>`<td data-day="${row.day}" data-i="${i}" contenteditable="true">${c||''}</td>`).join('');
+      return `<tr><th>${row.day}</th>${tds}</tr>`;
+    }).join('');
+  }
+  function saveCell(day,i,val){ const data=read(); const r=data.find(x=>x.day===day); if(!r) return; r.cells[i]=val; write(data); }
+  document.addEventListener('input', (e)=>{
+    const td=e.target.closest('td[data-day]'); if(!td) return; saveCell(td.dataset.day, +td.dataset.i, td.textContent.trim());
+  });
+  document.getElementById('tt-reset').addEventListener('click', ()=>{ if(confirm('Reset timetable?')){ write(def()); render(); } });
+  document.getElementById('tt-undo').addEventListener('click', ()=>{
+    const h=JSON.parse(localStorage.getItem(HIST)||'[]'); if(h.length<2) return; h.pop(); const last=h[h.length-1]; localStorage.setItem(HIST, JSON.stringify(h)); localStorage.setItem(KEY, JSON.stringify(last.data)); render();
+  });
+  document.getElementById('tt-export').addEventListener('click', ()=>{
+    const blob=new Blob([JSON.stringify(read(),null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='timetable.json'; a.click();
+  });
+
+  // Period alarm placeholders
+  const alarmBtn=document.getElementById('tt-alarm');
+  let alarmOn=localStorage.getItem('cr-tt-alarm')==='on';
+  function setBtn(){ alarmBtn.textContent = alarmOn? 'Alarms: ON' : 'Alarms: OFF'; }
+  setBtn();
+  alarmBtn.addEventListener('click', ()=>{ alarmOn=!alarmOn; localStorage.setItem('cr-tt-alarm', alarmOn?'on':'off'); setBtn(); });
+  const bell= new Audio(); // no sound file bundled; using Speech as placeholder
+  function speak(msg){ if(!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(msg); speechSynthesis.speak(u); }
+  const periods=[
+    {h:9,m:30,label:'Period 1 start'}, {h:10,m:20,label:'Period 2 start'}, {h:11,m:10,label:'Interval start'}, {h:11,m:20,label:'Period 3 start'},
+    {h:12,m:10,label:'Period 4 start'}, {h:13,m:0,label:'Lunch start'}, {h:13,m:40,label:'Period 5 start'}, {h:14,m:20,label:'Period 6 start'},
+    {h:15,m:0,label:'Short break'}, {h:15,m:10,label:'Period 7 start'}, {h:16,m:0,label:'Period 8 end'}
+  ];
+  setInterval(()=>{
+    if(!alarmOn) return; const d=new Date(); const hh=d.getHours(), mm=d.getMinutes(), ss=d.getSeconds();
+    if(ss!==0) return; // check once a minute
+    const hit=periods.find(p=>p.h===hh && p.m===mm);
+    if(hit){
+      const msg = hit.label + ' • ' + new Date().toLocaleString();
+      speak(hit.label+". Notify staff via email/SMS/WhatsApp (placeholder)");
+      try{ if(window.Notify){ Notify.email('Period Alert', msg); Notify.sms(msg); Notify.wa(msg); } }catch(_){ }
+    }
+  },1000);
+
+  // Initialize grid with optional prefill (lightly) – can be edited later
+  const init=read(); if(init.every(r=>r.cells.every(c=>!c))){
+    // Minimal sample prefill to demonstrate; user can paste exact mapping
+    const m=init.find(r=>r.day==='MON'); if(m){ m.cells[0]='LSE/JAVA'; m.cells[1]='LSE/FAL'; m.cells[2]='PET'; m.cells[3]='BE'; m.cells[4]='JAVA'; m.cells[5]='OOPS'; m.cells[6]='OOPS'; m.cells[7]='PS'; }
+    write(init);
+  }
+  render();
+})();
+</script>
+</body></html>

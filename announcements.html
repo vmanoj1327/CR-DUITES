@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Announcements & Notices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="book">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Announcements & Notices</h2>
+  <div class="card" style="margin-top:12px">
+    <div class="ticker">
+      <span class="item">Internal Assessment starts on Nov 5th, 2025</span>
+      <span class="item">Lab Exam Schedule Released — Check Notice Board</span>
+      <span class="item">Tech Fest Volunteer Registration Open!</span>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up" id="notice-section">
+  <div class="grid cols-2">
+    <div class="card">
+      <input class="input" id="ann-search" placeholder="Search announcements...">
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" data-tag="Exam">Exam</button>
+        <button class="btn ghost" data-tag="Event">Event</button>
+        <button class="btn ghost" data-tag="Meeting">Meeting</button>
+        <button class="btn ghost" data-tag="Circular">Circular</button>
+        <button class="btn ghost" data-tag="Urgent">Urgent</button>
+      </div>
+    </div>
+    <div class="card">
+      <table id="ann-table">
+        <thead><tr><th>Title</th><th>Tag</th><th>Date</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up" id="uploader-section">
+  <div class="card">
+    <h3 style="margin-bottom:8px">Post to Notice Board (CR only)</h3>
+    <div id="cr-guard" class="subtitle" style="margin-bottom:8px"></div>
+    <div id="uploader" style="display:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <select id="post-cat" class="input" style="max-width:220px">
+          <option value="ann">Announcements & Updates</option>
+          <option value="academic">Academic & Coordination</option>
+          <option value="attendance">Attendance Alerts</option>
+          <option value="events">Event Planning / Posters</option>
+        </select>
+        <input id="post-title" class="input" placeholder="Title/Message">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <input type="file" id="post-img1" accept="image/*">
+        <input type="file" id="post-img2" accept="image/*">
+        <input type="file" id="post-img3" accept="image/*">
+      </div>
+      <button id="post-save" class="btn">Save</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin-bottom:8px">Recent Posts & Gallery</h3>
+    <div id="post-list" class="grid cols-3"></div>
+  </div>
+  <small>Edits allowed only to CR (current browser session). Others can view but cannot modify.</small>
+  <script>
+  // Simple local gallery by category; CR-only editor via sessionStorage flag
+  const UPKEY='cr-posts-v1';
+  function readPosts(){ try{ return JSON.parse(localStorage.getItem(UPKEY))||[] }catch(_){ return [] } }
+  function writePosts(arr){ localStorage.setItem(UPKEY, JSON.stringify(arr)); }
+  function toDataUrl(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); }); }
+  function renderPosts(){
+    const host=document.getElementById('post-list');
+    const posts=readPosts().sort((a,b)=>b.ts-a.ts);
+    const isCR=sessionStorage.getItem('cr-auth')==='ok';
+    host.innerHTML = posts.map(p=>{
+      const imgs=(p.imgs||[]).map(s=>`<img src="${s}" alt="img" style="width:100%;height:120px;object-fit:cover;border-radius:8px">`).join('');
+      const del = isCR? `<div style='display:flex;justify-content:flex-end;margin-top:8px'><button class='btn ghost' data-del='${p.ts}'>Delete</button></div>`:'';
+      return `<div class="card"> <div class="subtitle" style="font-size:12px;opacity:.8">${p.cat.toUpperCase()} • ${new Date(p.ts).toLocaleString()}</div><h4 style="margin:6px 0">${p.title||''}</h4><div style="display:grid;gap:6px">${imgs}</div>${del}</div>`;
+    }).join('');
+  }
+  async function savePost(){
+    const t=(document.getElementById('post-title').value||'').trim(); if(!t){ alert('Enter a title'); return; }
+    const cat=document.getElementById('post-cat').value;
+    const files=[document.getElementById('post-img1').files[0], document.getElementById('post-img2').files[0], document.getElementById('post-img3').files[0]].filter(Boolean).slice(0,3);
+    const imgs=[]; for(const f of files){ if(f.type.startsWith('image/')) imgs.push(await toDataUrl(f)); }
+    const ts=Date.now();
+    const posts=readPosts(); posts.push({title:t, cat, imgs, ts}); writePosts(posts); renderPosts();
+    try{ if(window.Notify && Notify.email){ await Notify.email('New Notice Posted', `${cat}: ${t} | ${new Date(ts).toLocaleString()}`); } }catch(_){ }
+    document.getElementById('post-title').value=''; ['post-img1','post-img2','post-img3'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  }
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const isCR = sessionStorage.getItem('cr-auth')==='ok';
+    const guard=document.getElementById('cr-guard'); const up=document.getElementById('uploader');
+    guard.textContent = isCR ? 'You are logged in as CR. You can post updates.' : 'Viewing only. Login required to post.';
+    if(isCR) up.style.display='block';
+    renderPosts();
+    const save=document.getElementById('post-save'); if(save) save.addEventListener('click', savePost);
+    // Deep link support via ?section=
+    const url=new URL(location.href); const sec=url.searchParams.get('section'); if(sec){ const sel=document.getElementById('post-cat'); if(sel){ sel.value=sec; } }
+    // Delete handler
+    document.getElementById('post-list').addEventListener('click', async (e)=>{
+      const b=e.target.closest('button[data-del]'); if(!b) return; const isCR=sessionStorage.getItem('cr-auth')==='ok'; if(!isCR){ alert('Only CR can delete posts'); return; }
+      const id=b.getAttribute('data-del'); if(!confirm('Delete this post? This cannot be undone.')) return;
+      const arr=readPosts().filter(p=> String(p.ts)!==String(id)); writePosts(arr); renderPosts();
+      try{ if(window.Notify && Notify.email){ await Notify.email('Notice Deleted', `Post ${id} deleted at ${new Date().toLocaleString()}`); } }catch(_){ }
+    });
+  });
+  </script>
+</section>
+<div id="site-footer"></div>
+<script>
+const data=[
+ {t:'Internal Assessment starts on Nov 5th, 2025', tag:'Exam', date:'2025-10-30'},
+ {t:'Lab Exam Schedule Released — Check Notice Board', tag:'Circular', date:'2025-10-28'},
+ {t:'Tech Fest Volunteer Registration Open!', tag:'Event', date:'2025-11-12'}
+];
+const tbody=document.querySelector('#ann-table tbody');
+function render(list){
+  tbody.innerHTML=list.map(x=>`<tr><td>${x.t}</td><td>${x.tag}</td><td>${x.date}</td></tr>`).join('');
+}
+render(data);
+const search=document.getElementById('ann-search');
+search.addEventListener('input',()=>{
+  const q=search.value.toLowerCase();
+  render(data.filter(x=>x.t.toLowerCase().includes(q)));
+});
+document.querySelectorAll('[data-tag]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    render(data.filter(x=>x.tag===b.dataset.tag));
+  });
+});
+</script>
+</body></html>

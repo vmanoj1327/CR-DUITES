@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attendance Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="leaf">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Attendance Register</h2>
+  <p class="subtitle">Mark daily attendance. It auto-saves with date/time and computes student-wise percentage.</p>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <input id="att-date" class="input" type="date">
+      <button id="att-today" class="btn">Today</button>
+      <button id="att-all-present" class="btn ghost">Mark All Present</button>
+      <button id="att-all-absent" class="btn ghost">Mark All Absent</button>
+      <span id="att-status" style="opacity:.8"></span>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Enroll No</th><th>Name</th><th>Present</th><th>%</th></tr></thead>
+      <tbody id="att-body"></tbody>
+    </table>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+(function(){
+  const KEY='cr-att-v1'; // { dates: ["YYYY-MM-DD"...], records: {date: {key:true/false}} } ; key = enroll || name
+  const STUDENTS = [
+    {n:1,  e:'TU6241101110001', name:'BARATH T'},
+    {n:2,  e:'TU6241101110002', name:'BHAVANA R'},
+    {n:3,  e:'TU6241101110003', name:'HARISH R'},
+    {n:4,  e:'TU6241101110004', name:'JAYASHWIN KUMAR S'},
+    {n:5,  e:'TU6241101110005', name:'JONNALAGADDA IMMANUYEL'},
+    {n:6,  e:'TU6241101110006', name:'KALLUTLA KARTHIK'},
+    {n:7,  e:'TU6241101110007', name:'KANDREGULA MANOJ ANJANA KUMAR'},
+    {n:8,  e:'TU6241101110008', name:'KANTHAN E'},
+    {n:9,  e:'TU6241101110009', name:'KARTHIK R'},
+    {n:10, e:'TU6241101110010', name:'KODARI VENKATA KOTESWARA RAO'},
+    {n:11, e:'TU6241101110011', name:'KOTHAPALLI MALLIKARJUN'},
+    {n:12, e:'TU6241101110012', name:'KUCHALA JOSHI MANOHAR'},
+    {n:13, e:'TU6241101110013', name:'LOGHAPRIYA K P'},
+    {n:14, e:'TU6241101110014', name:'MANDAPALLI NAGAROHITH'},
+    {n:15, e:'TU6241101110015', name:'MANOJ V'},
+    {n:16, e:'TU6241101110016', name:'MUSANADA YASWANTH KUMAR'},
+    {n:17, e:'TU6241101110017', name:'PADMALOSHAN J'},
+    {n:18, e:'TU6241101110018', name:'PANANGIPALLI SAI PAVAN'},
+    {n:19, e:'TU6241101110019', name:'SANDHIYA V'},
+    {n:20, e:'TU6241101110020', name:'SANJAY KARTHIK E'},
+    {n:21, e:'TU6241101110021', name:'SANKRANTHI SUNEEL'},
+    {n:22, e:'TU6241101110022', name:'SRI RAM VIGNESH G'},
+    {n:23, e:'TU6241101110023', name:'THIRU SELVAN P'},
+    {n:24, e:'TU6241101110024', name:'THIYAGARAJAN E'},
+    {n:25, e:'TU6241101110025', name:'TIPPIREDDY SRI BALAJI PREM SAINATH REDDY'},
+    {n:26, e:'TU6241101110026', name:'VASANTHAN J'},
+    {n:27, e:'TU6241101110027', name:'VASANTHI E'},
+    {n:28, e:'TU6241101110028', name:'RAM KUMAR S'},
+    {n:29, e:'',                 name:'ANSARI'},
+    {n:30, e:'',                 name:'KISHORE J'},
+    {n:31, e:'',                 name:'SANTHOSH S'},
+    {n:32, e:'',                 name:'VIKRAM V'}
+  ];
+  function read(){ try{ return JSON.parse(localStorage.getItem(KEY))||{dates:[],records:{}} }catch(_){ return {dates:[],records:{}} }
+  }
+  function write(x){ localStorage.setItem(KEY, JSON.stringify(x)); }
+  function fmtDate(d){ return d.toISOString().slice(0,10); }
+  const dateEl=document.getElementById('att-date');
+  const todayBtn=document.getElementById('att-today');
+  const body=document.getElementById('att-body');
+  const status=document.getElementById('att-status');
+  document.getElementById('att-all-present').addEventListener('click',()=>bulk(true));
+  document.getElementById('att-all-absent').addEventListener('click',()=>bulk(false));
+  todayBtn.addEventListener('click',()=>{ const d=new Date(); dateEl.value=fmtDate(d); render(); });
+  dateEl.addEventListener('change', render);
+  dateEl.value=fmtDate(new Date());
+
+  function ensureDate(d,db){ if(!db.dates.includes(d)){ db.dates.push(d); db.records[d]={}; write(db); } }
+  function percent(enroll){ const db=read(); const total=db.dates.length||1; let pres=0; db.dates.forEach(d=>{ if(db.records[d] && db.records[d][enroll]) pres++; }); return Math.round((pres/total)*100); }
+  function setMark(d,enroll,val){ const db=read(); ensureDate(d,db); db.records[d][enroll]=val; write(db); status.textContent=`Saved ${enroll||'N/A'} • ${d} • ${new Date().toLocaleTimeString()}`; renderRows(); }
+  function bulk(val){ const d=dateEl.value; const db=read(); ensureDate(d,db); STUDENTS.forEach(s=>{ db.records[d][s.e||s.name]=val; }); write(db); status.textContent=`Saved all • ${d} • ${new Date().toLocaleTimeString()}`; renderRows(); }
+
+  function rowHtml(s){ const key=s.e||s.name; const db=read(); const d=dateEl.value; const mark = (db.records[d] && db.records[d][key])? true : false; const pc=percent(key); return `<tr><td>${s.n}</td><td>${s.e||'-'}</td><td>${s.name}</td><td><input type="checkbox" data-enroll="${key}" ${mark?'checked':''}></td><td>${pc}%</td></tr>`; }
+  function renderRows(){ body.innerHTML = STUDENTS.map(s=>rowHtml(s)).join(''); }
+  function render(){ renderRows(); body.querySelectorAll('input[type="checkbox"]').forEach(ch=>{ ch.addEventListener('change', ()=> setMark(dateEl.value, ch.dataset.enroll, ch.checked)); }); }
+
+  // Seed October attendance once if empty
+  (function seed(){
+    const db=read(); if((db.dates||[]).length>0) return; // already has data
+    const y=2025, m=9; // October (0-based month index)
+    for(let day=1; day<=29; day++){
+      const d=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      ensureDate(d, db);
+      // Default: present for all
+      STUDENTS.forEach(s=>{ const key=s.e||s.name; db.records[d][key]=true; });
+      // Absent (Oct 1–29): Saipavan, Nagarohith, Kishore, Harish, Thiyagarajan
+      const a1=STUDENTS.find(s=>s.name==='PANANGIPALLI SAI PAVAN'); if(a1) db.records[d][a1.e||a1.name]=false;
+      const a2=STUDENTS.find(s=>s.name==='MANDAPALLI NAGAROHITH'); if(a2) db.records[d][a2.e||a2.name]=false;
+      const a3=STUDENTS.find(s=>s.name==='KISHORE J'); if(a3) db.records[d][a3.e||a3.name]=false;
+      const a4=STUDENTS.find(s=>s.name==='HARISH R'); if(a4) db.records[d][a4.e||a4.name]=false;
+      const a5=STUDENTS.find(s=>s.name==='THIYAGARAJAN E'); if(a5) db.records[d][a5.e||a5.name]=false;
+    }
+    write(db);
+  })();
+
+  render();
+
+  // Month grid view
+  const monthCard=document.createElement('div');
+  monthCard.className='card';
+  monthCard.style.marginTop='12px';
+  monthCard.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button id="att-month-prev" class="btn ghost">Prev</button><span id="att-month-label" style="opacity:.85"></span><button id="att-month-next" class="btn ghost">Next</button><span style="margin-left:auto;opacity:.8">Legend: ✅ Present • ❌ Absent</span></div><div style="overflow:auto"><table id="att-month" style="min-width:900px"><thead id="att-m-head"></thead><tbody id="att-m-body"></tbody></table></div>`;
+  document.querySelector('.section.container .card').after(monthCard);
+  // Summary card (below month grid)
+  const summaryCard=document.createElement('div');
+  summaryCard.className='card';
+  summaryCard.style.marginTop='12px';
+  summaryCard.innerHTML=`<h3 style="margin-top:0">Monthly Summary</h3><div class="subtitle" style="margin:6px 0;opacity:.9">Attendance % = (Classes Attended / Total Classes) × 100. Example: 25/30 = 83.33%.</div><div style="overflow:auto"><table style="min-width:600px"><thead><tr><th>Name</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody id="att-sum-body"></tbody></table></div>`;
+  monthCard.after(summaryCard);
+
+  let mCursor=new Date(); // current month
+  function firstOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+  function daysInMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); }
+  function fmt(y,m,day){ return `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; }
+  function renderMonth(){
+    const y=mCursor.getFullYear(), m=mCursor.getMonth(), days=daysInMonth(mCursor);
+    document.getElementById('att-month-label').textContent = mCursor.toLocaleString(undefined,{month:'long', year:'numeric'});
+    const head=document.getElementById('att-m-head');
+    head.innerHTML = `<tr><th>Student</th>${Array.from({length:days},(_,i)=>{ const d=new Date(y, m, i+1); const wd=d.toLocaleDateString(undefined,{weekday:'short'}); return `<th title="${wd}">${i+1}<div style="font-size:10px;opacity:.7">${wd}</div></th>`; }).join('')}</tr>`;
+    const body=document.getElementById('att-m-body');
+    const db=read();
+    body.innerHTML = STUDENTS.map(s=>{
+      const key=s.e||s.name;
+      const tds = Array.from({length:days},(_,i)=>{
+        const d=fmt(y,m,i+1); const mark = db.records[d] && db.records[d][key];
+        return `<td data-date="${d}" data-key="${key}" style="text-align:center;cursor:pointer">${mark?'✅':'❌'}</td>`;
+      }).join('');
+      return `<tr><th style="text-align:left">${s.name}</th>${tds}</tr>`;
+    }).join('');
+    body.querySelectorAll('td[data-date]').forEach(td=>{
+      td.addEventListener('click', ()=>{
+        const d=td.getAttribute('data-date'); const k=td.getAttribute('data-key');
+        const curr = !!(read().records[d] && read().records[d][k]);
+        setMark(d,k,!curr);
+        renderMonth();
+      });
+    });
+    renderSummary();
+  }
+  document.getElementById('att-month-prev').addEventListener('click',()=>{ mCursor=new Date(mCursor.getFullYear(), mCursor.getMonth()-1, 1); renderMonth(); });
+  document.getElementById('att-month-next').addEventListener('click',()=>{ mCursor=new Date(mCursor.getFullYear(), mCursor.getMonth()+1, 1); renderMonth(); });
+  mCursor=firstOfMonth(new Date()); renderMonth();
+  function renderSummary(){
+    const y=mCursor.getFullYear(), m=mCursor.getMonth();
+    const db=read();
+    const yms=`${y}-${String(m+1).padStart(2,'0')}-`;
+    const days = (db.dates||[]).filter(d=> d.startsWith(yms));
+    const total = days.length || 0;
+    const tbody=document.getElementById('att-sum-body');
+    tbody.innerHTML = STUDENTS.map(s=>{
+      const key=s.e||s.name;
+      let pres=0; days.forEach(d=>{ if(db.records[d] && db.records[d][key]) pres++; });
+      const abs = total - pres;
+      const pct = total? Math.round((pres/total)*100): 0;
+      return `<tr><td>${s.name}</td><td>${pres}</td><td>${abs}</td><td>${pct}%</td></tr>`;
+    }).join('');
+  }
+})();
+</script>
+</body></html>

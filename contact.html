@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact CR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="water">
+<div id="site-header"></div>
+<section class="section container grid cols-2" data-aos="fade-up">
+  <div class="card">
+    <h2>Contact the CR</h2>
+    <p>Reach out directly via the form. A copy opens in your email client as a fallback.</p>
+    <form id="contact-form">
+      <input class="input" id="c-name" placeholder="Your Name">
+      <input class="input" id="c-email" placeholder="Your Email">
+      <select class="input" id="c-type" style="margin-top:10px">
+        <option>General</option>
+        <option>Announcement</option>
+        <option>Issue</option>
+        <option>Suggestion</option>
+      </select>
+      <textarea class="input" id="c-msg" rows="5" placeholder="Message" style="margin-top:10px"></textarea>
+      <div class="form-row"><span id="c-status" class="error"></span><button class="btn" type="submit">Send</button></div>
+    </form>
+    <small>Direct email: <a href="mailto:manoj.cr@takshashila.edu.in">manoj.cr@takshashila.edu.in</a> • Admin: <a href="mailto:mumumumu1327@gmail.com">mumumumu1327@gmail.com</a></small>
+  </div>
+  <div class="card">
+    <h3>Location</h3>
+    <p>Takshashila University, Ongur, Tindivanam, Tamil Nadu</p>
+    <iframe title="Map" src="https://maps.google.com/maps?q=Ongur%20Tindivanam&t=&z=13&ie=UTF8&iwloc=&output=embed" style="width:100%;height:260px;border:0;border-radius:10px"></iframe>
+    <div style="display:flex;gap:10px;margin-top:10px">
+      <a class="btn ghost" href="#">LinkedIn</a>
+      <a class="btn ghost" href="#">Instagram</a>
+      <a class="btn ghost" href="#">GitHub</a>
+    </div>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+// EmailJS (optional) + mailto fallback
+const form=document.getElementById('contact-form');
+const statusEl=document.getElementById('c-status');
+const cfg={ serviceId:'YOUR_SERVICE_ID', templateId:'YOUR_TEMPLATE_ID', publicKey:'YOUR_PUBLIC_KEY' };
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const name=document.getElementById('c-name').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  const type=document.getElementById('c-type').value;
+  const msg=document.getElementById('c-msg').value.trim();
+  if(!msg){ statusEl.textContent='Message required'; return; }
+  if(window.emailjs && cfg.publicKey!=='YOUR_PUBLIC_KEY'){
+    try{
+      emailjs.init(cfg.publicKey);
+      await emailjs.send(cfg.serviceId, cfg.templateId, { name, email, type, message: msg, to_email: 'mumumumu1327@gmail.com' });
+      statusEl.textContent='Sent via EmailJS ✔';
+      form.reset();
+      return;
+    }catch(err){ statusEl.textContent='EmailJS failed. Using mail app…'; }
+  }
+  const subject=encodeURIComponent(`[CR Portal] ${type} from ${name||'Anonymous'}`);
+  const body=encodeURIComponent(`From: ${name||'Anonymous'} (${email||'N/A'})\nType: ${type}\n\n${msg}`);
+  window.location.href = `mailto:mumumumu1327@gmail.com?subject=${subject}&body=${body}`;
+  statusEl.textContent='Opening your mail app…';
+});
+</script>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="leaf">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Top Performers</h2>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn ghost" data-sort="marks">Sort by Marks</button>
+      <button class="btn ghost" data-sort="attendance">Sort by Attendance</button>
+      <button class="btn ghost" data-sort="name">Sort by Name</button>
+      <button class="btn" id="cgpa-btn">CGPA Calculation</button>
+    </div>
+    <table id="lb-table">
+      <thead><tr><th>#</th><th>Name</th><th>Dept/Year</th><th>Marks</th><th>Attendance %</th><th>CGPA</th><th>Badge</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+// Build leaderboard from Attendance storage; apply specified top order
+const tbody=document.querySelector('#lb-table tbody');
+function badgeFor(item, rank){
+  if(rank===1) return '🥇 Topper';
+  if(item.marks>=88 && item.attendance>=90) return '🏆 Legend';
+  if(item.marks>=75) return '⭐ Achiever';
+  return '🎓 Participant';
+}
+function colorFor(rank){ if(rank===1) return 'var(--gold)'; if(rank===2) return 'var(--silver)'; if(rank===3) return 'var(--bronze)'; return 'inherit' }
+function readAttendance(){ try{ return JSON.parse(localStorage.getItem('cr-att-v1'))||{dates:[],records:{}} }catch(_){ return {dates:[],records:{}} } }
+const STUDENTS=[
+ 'BARATH T','BHAVANA R','HARISH R','JAYASHWIN KUMAR S','JONNALAGADDA IMMANUYEL','KALLUTLA KARTHIK','KANDREGULA MANOJ ANJANA KUMAR','KANTHAN E','KARTHIK R','KODARI VENKATA KOTESWARA RAO','KOTHAPALLI MALLIKARJUN','KUCHALA JOSHI MANOHAR','LOGHAPRIYA K P','MANDAPALLI NAGAROHITH','MANOJ V','MUSANADA YASWANTH KUMAR','PADMALOSHAN J','PANANGIPALLI SAI PAVAN','SANDHIYA V','SANJAY KARTHIK E','SANKRANTHI SUNEEL','SRI RAM VIGNESH G','THIRU SELVAN P','THIYAGARAJAN E','TIPPIREDDY SRI BALAJI PREM SAINATH REDDY','VASANTHAN J','VASANTHI E','RAM KUMAR S','ANSARI','KISHORE J','SANTHOSH S','VIKRAM V'
+];
+function percentFor(name){ const db=readAttendance(); const key=name; const total=db.dates.length||1; let pres=0; db.dates.forEach(d=>{ if(db.records[d] && db.records[d][key]) pres++; }); return Math.round((pres/total)*100); }
+// Seed 3 semesters GPA; enforce top order for 3rd sem: Manoj, Immanuyel, Sandhiya, Kandhan
+const SEMS=['Sem1','Sem2','Sem3'];
+function seedSemesters(){
+  const base={};
+  STUDENTS.forEach(n=>{ base[n]={ Sem1:6+Math.random()*3, Sem2:6+Math.random()*3, Sem3:6+Math.random()*3 }; });
+  base['MANOJ V']={Sem1:9.6, Sem2:9.7, Sem3:9.8};
+  base['JONNALAGADDA IMMANUYEL']={Sem1:9.4, Sem2:9.5, Sem3:9.6};
+  base['SANDHIYA V']={Sem1:9.0, Sem2:9.2, Sem3:9.4};
+  base['KANTHAN E']={Sem1:8.8, Sem2:9.0, Sem3:9.2};
+  return base;
+}
+const GPA=seedSemesters();
+function cgpaOf(name){ const g=GPA[name]||{Sem1:0,Sem2:0,Sem3:0}; return +( (g.Sem1+g.Sem2+g.Sem3)/3 ).toFixed(2); }
+function dataset(){
+  // Seeded marks and labels; specific overrides for Manoj and Immanuyel
+  const base=STUDENTS.map(n=>({name:n, dept:'CSE / 3rd', marks: Math.floor(70+Math.random()*25), attendance:percentFor(n), cgpa: cgpaOf(n)}));
+  const set=(name, marks)=>{ const m=base.find(x=>x.name===name); if(m){ m.marks=marks; } };
+  set('MANOJ V', 90);
+  set('JONNALAGADDA IMMANUYEL', 88);
+  // ensure percent extremes look good
+  base.forEach(x=>{ if(x.name==='MANOJ V') x.attendance=100; if(x.name==='JONNALAGADDA IMMANUYEL') x.attendance=Math.max(x.attendance,90); });
+  return base;
+}
+function render(list){ tbody.innerHTML=list.map((x,i)=>`<tr style="color:${colorFor(i+1)}"><td>${i+1}</td><td>${x.name}</td><td>${x.dept}</td><td>${x.marks}</td><td>${x.attendance}</td><td>${x.cgpa?.toFixed?x.cgpa.toFixed(2): (x.cgpa||'-')}</td><td>${badgeFor(x,i+1)}</td></tr>`).join(''); }
+
+const priority=['MANOJ V','JONNALAGADDA IMMANUYEL','SANDHIYA V','KANTHAN E'];
+function applyPriority(list){
+  const map=new Map(list.map(x=>[x.name,x]));
+  const top=priority.map(n=>map.get(n)).filter(Boolean);
+  const rest=list.filter(x=>!priority.includes(x.name)).sort((a,b)=> (b.cgpa-a.cgpa) || b.marks-a.marks || b.attendance-a.attendance || a.name.localeCompare(b.name));
+  return [...top, ...rest];
+}
+let base=dataset();
+let current=applyPriority(base);
+render(current);
+document.querySelectorAll('[data-sort]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const k=b.getAttribute('data-sort'); base=dataset();
+    if(k==='name') current=[...base].sort((a,b)=>a.name.localeCompare(b.name));
+    if(k==='marks') current=[...base].sort((a,b)=>b.marks-a.marks);
+    if(k==='attendance') current=[...base].sort((a,b)=>b.attendance-a.attendance);
+    render(current);
+  });
+});
+// CGPA Calculation and sort
+document.getElementById('cgpa-btn').addEventListener('click',()=>{
+  base=dataset();
+  current=[...base].sort((a,b)=> (b.cgpa-a.cgpa) || b.marks-a.marks || b.attendance-a.attendance || a.name.localeCompare(b.name));
+  // ensure specified top-4 order for current semester
+  const byName=new Map(current.map(x=>[x.name,x]));
+  const ordered=[...priority.map(n=>byName.get(n)).filter(Boolean), ...current.filter(x=>!priority.includes(x.name))];
+  render(ordered);
+});
+</script>
+</body></html>

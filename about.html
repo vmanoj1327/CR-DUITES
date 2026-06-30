@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About CR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="water">
+<div id="site-header"></div>
+<section class="section container grid cols-2" data-aos="fade-up">
+  <div class="card hover">
+    <h2>Know Your Class Representative</h2>
+    <p>I’m V. Manoj, pursuing B.Tech CSE (2nd Year) at Takshashila University. As CR, I support my classmates, coordinate with faculty, and ensure smooth academic progress.</p>
+    <h3>My Vision</h3>
+    <p>To make communication faster, tasks organized, and every student’s voice heard.</p>
+    <h3>Skills</h3>
+    <ul>
+      <li>Leadership</li>
+      <li>Communication</li>
+      <li>Event Planning</li>
+      <li>HTML, CSS, JS</li>
+      <li>Problem Solving</li>
+    </ul>
+    <h3>Achievements</h3>
+    <ul>
+      <li>Organized Departmental Tech Event 2025</li>
+      <li>Coordinated with faculty for Online Assessment Portal</li>
+      <li>Represented class in Annual CR Meet</li>
+    </ul>
+  </div>
+  <div class="card hover" style="display:grid;place-items:center">
+    <div style="width:240px;height:320px;border-radius:14px;border:1px solid rgba(0,255,245,.2);background:linear-gradient(135deg, rgba(0,255,245,.12), rgba(255,255,255,.04));display:grid;place-items:center;overflow:hidden">
+      <img id="about-photo" alt="Profile Photo" style="width:100%;height:100%;object-fit:cover;display:none">
+      <span id="about-ph">Profile Photo</span>
+    </div>
+    <input type="file" id="about-upload" accept="image/*" class="input" style="padding:8px;margin-top:8px">
+    <small>Image is saved locally in your browser.</small>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+// About page profile photo local persistence
+(function(){
+  const key='cr-about-photo'; const img=document.getElementById('about-photo'); const ph=document.getElementById('about-ph'); const up=document.getElementById('about-upload');
+  const saved=localStorage.getItem(key); if(saved){ img.src=saved; img.style.display='block'; if(ph) ph.style.display='none'; }
+  up.addEventListener('change', (e)=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ localStorage.setItem(key, r.result); img.src=r.result; img.style.display='block'; if(ph) ph.style.display='none'; }; r.readAsDataURL(f); });
+})();
+</script>
+</body></html>

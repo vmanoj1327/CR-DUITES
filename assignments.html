@@ -1,0 +1,276 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assignments & Resources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="book">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>Assignments & Notes (CR-only)</h3>
+    <div id="assign-guard" class="subtitle" style="margin-bottom:8px"></div>
+    <div id="assign-up" style="display:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <input id="an-title" class="input" placeholder="Title / Note">
+        <input id="an-due" class="input" type="date" placeholder="Due (optional)" style="max-width:200px">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <input type="file" id="an-img1" accept="image/*">
+        <input type="file" id="an-img2" accept="image/*">
+        <input type="file" id="an-img3" accept="image/*">
+      </div>
+      <button id="an-save" class="btn">Save</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin-bottom:8px">Recent Assignment Posts</h3>
+    <div id="an-list" class="grid cols-3"></div>
+  </div>
+  <script>
+  (function(){
+    const KEY='cr-assign-posts-v1';
+    function read(){ try{ return JSON.parse(localStorage.getItem(KEY))||[] }catch(_){ return [] } }
+    function write(arr){ localStorage.setItem(KEY, JSON.stringify(arr)); }
+    function to64(f){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(f); }); }
+    function render(){ const list=document.getElementById('an-list'); const data=read().sort((a,b)=>b.ts-a.ts); const isCR=sessionStorage.getItem('cr-auth')==='ok'; list.innerHTML=data.map((p,idx)=>{
+      const imgs=(p.imgs||[]).map(s=>`<img src="${s}" alt="img" style="width:100%;height:120px;object-fit:cover;border-radius:8px">`).join('');
+      const due = p.due? ` • Due: ${p.due}`:'';
+      const del = isCR? `<button class='btn ghost' data-del='${p.ts}'>Delete</button>`:'';
+      return `<div class='card'><div class='subtitle' style='font-size:12px;opacity:.8'>${new Date(p.ts).toLocaleString()}${due}</div><h4 style='margin:6px 0'>${p.title||''}</h4><div style='display:grid;gap:6px'>${imgs}</div><div style='display:flex;justify-content:flex-end;margin-top:8px'>${del}</div></div>`;
+    }).join(''); }
+    async function save(){
+      const titleEl=document.getElementById('an-title');
+      const dueEl=document.getElementById('an-due');
+      const t=(titleEl.value||'').trim(); if(!t){ alert('Enter a title'); return; }
+      const due=dueEl.value||'';
+      const f1=document.getElementById('an-img1');
+      const f2=document.getElementById('an-img2');
+      const f3=document.getElementById('an-img3');
+      const files=[f1&&f1.files[0], f2&&f2.files[0], f3&&f3.files[0]].filter(Boolean).slice(0,3);
+      const imgs=[]; for(const f of files){ if(f.type && f.type.startsWith('image/')) imgs.push(await to64(f)); }
+      const ts=Date.now();
+      const arr=read(); arr.push({title:t,due,imgs,ts}); write(arr); render();
+      try{ if(window.Notify && Notify.email){ await Notify.email('New Assignment/Note Posted', `${t}${due? ' | Due: '+due:''} | ${new Date(ts).toLocaleString()}`); } }catch(_){ }
+      titleEl.value=''; dueEl.value=''; ['an-img1','an-img2','an-img3'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+    }
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const isCR=sessionStorage.getItem('cr-auth')==='ok';
+      const guard=document.getElementById('assign-guard'); const up=document.getElementById('assign-up');
+      guard.textContent= isCR? 'You are logged in as CR. You can post assignments/notes.' : 'Viewing only. Login required to post.';
+      if(isCR) up.style.display='block';
+      render();
+      const s=document.getElementById('an-save'); if(s) s.addEventListener('click', save);
+      // Delete handler (CR-only)
+      document.getElementById('an-list').addEventListener('click', async (e)=>{
+        const b=e.target.closest('button[data-del]'); if(!b) return; if(!isCR){ alert('Only CR can delete posts'); return; }
+        const id=b.getAttribute('data-del'); if(!confirm('Delete this post? This cannot be undone.')) return;
+        const arr=read().filter(p=> String(p.ts)!==String(id)); write(arr); render();
+        try{ if(window.Notify && Notify.email){ await Notify.email('Assignment/Note Deleted', `Post ${id} deleted at ${new Date().toLocaleString()}`); } }catch(_){ }
+      });
+    });
+  })();
+  </script>
+</section>
+<section class="section container" data-aos="fade-up">
+  <h2>Assignment Submission</h2>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="assign-search" class="input" placeholder="Search assignments...">
+      <button id="assign-sort" class="btn ghost">Sort by Due</button>
+    </div>
+    <table>
+      <thead><tr><th>Subject</th><th>Title</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody id="assign-body"></tbody>
+    </table>
+  </div>
+</section>
+<section class="section container" data-aos="fade-up">
+  <div class="card">
+    <h3>MCQs & Doubts Clarification</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <input id="mcq-topic" class="input" placeholder="Enter topic or question...">
+      <button id="mcq-open" class="btn">Open in Comet AI</button>
+    </div>
+    <div class="subtitle" style="opacity:.9">Comet AI by Perplexity</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn ghost" href="https://perplexity.ai/comet" target="_blank" rel="noopener">Website</a>
+      <a class="btn ghost" href="https://perplexity.ai/download-comet" target="_blank" rel="noopener">Download</a>
+      <a class="btn ghost" href="https://perplexity.ai/grow/comet/students" target="_blank" rel="noopener">Students</a>
+      <a class="btn ghost" href="https://play.google.com/store/apps/details?id=ai.perplexity.comet" target="_blank" rel="noopener">Android App</a>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const t=document.getElementById('mcq-topic'); const b=document.getElementById('mcq-open');
+    if(b) b.addEventListener('click',()=>{ const q=encodeURIComponent((t&&t.value)||''); const url=`https://perplexity.ai/comet?q=${q}`; window.open(url,'_blank','noopener'); });
+  })();
+  </script>
+</section>
+  <h2>Class Members</h2>
+  <div class="card">
+    <div id="member-grid" class="grid cols-3"></div>
+  </div>
+  <script>
+  (function(){
+    const N=[
+      'BARATH T','BHAVANA R','HARISH R','JAYASHWIN KUMAR S','JONNALAGADDA IMMANUYEL','KALLUTLA KARTHIK','KANDREGULA MANOJ ANJANA KUMAR','KANTHAN E','KARTHIK R','KODARI VENKATA KOTESWARA RAO','KOTHAPALLI MALLIKARJUN','KUCHALA JOSHI MANOHAR','LOGHAPRIYA K P','MANDAPALLI NAGAROHITH','MANOJ V','MUSANADA YASWANTH KUMAR','PADMALOSHAN J','PANANGIPALLI SAI PAVAN','SANDHIYA V','SANJAY KARTHIK E','SANKRANTHI SUNEEL','SRI RAM VIGNESH G','THIRU SELVAN P','THIYAGARAJAN E','TIPPIREDDY SRI BALAJI PREM SAINATH REDDY','VASANTHAN J','VASANTHI E','RAM KUMAR S','ANSARI','KISHORE J','SANTHOSH S','VIKRAM V'
+    ];
+    const host=document.getElementById('member-grid');
+    function card(n){ return `<div class='card hover' style="display:flex;align-items:center;gap:10px;justify-content:space-between"><div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,255,245,.2);display:grid;place-items:center;opacity:.8">👤</div><div>${n}</div></div><button class='btn ghost' data-list="${n}">LIST</button></div>`; }
+    host.innerHTML = N.map(card).join('');
+    // Modal for per-student assignments
+    const modal=document.createElement('div');
+    modal.className='lightbox';
+    modal.id='stu-asn-modal';
+    modal.innerHTML=`<button class="close" id="sam-close">Close ✖</button>
+      <div class="card" style="max-width:900px;width:92%;max-height:85vh;overflow:auto">
+        <h3 id="sam-title">Assignments</h3>
+        <div class="subtitle" style="margin-bottom:8px">Tick subjects completed and upload files/images. Auto-saved locally.</div>
+        <div id="sam-body"></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn ghost" id="sam-clear">Clear All</button></div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    const SUBJECTS=['JAVA','MPMC','FAI','PS','BE','OOPS'];
+    const KEY='cr-stu-assign-v1';
+    function read(){ try{ return JSON.parse(localStorage.getItem(KEY))||{} }catch(_){ return {} } }
+    function write(x){ localStorage.setItem(KEY, JSON.stringify(x)); }
+    function to64(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); }); }
+    function initStu(db, id){ if(!db[id]) db[id] = { a1:{checks:{} , files:[], notes:''}, a2:{checks:{}, files:[], notes:''}, a3:{checks:{}, files:[], notes:''} }; return db; }
+    function rowHTML(aKey, data){
+      const checks=SUBJECTS.map(s=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ak="${aKey}" data-sub="${s}" ${data.checks[s]?'checked':''}>${s}</label>`).join('');
+      const files=(data.files||[]).map(f=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(0,255,245,.15);border-radius:8px;padding:6px 10px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%">${f.name}</div><div style="display:flex;gap:6px"><a class='btn ghost' download='${f.name}' href='${f.data}'>Download</a><button class='btn ghost' data-del-file data-ak='${aKey}' data-name='${f.name}'>Delete</button></div></div>`).join('');
+      return `<div class='card' style="margin-top:10px">
+        <h4 style="margin:0 0 8px">${aKey.toUpperCase().replace('A','Assignment ')}</h4>
+        <div class="grid cols-3">${checks}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><input type='file' data-upload data-ak='${aKey}'><small class='subtitle'>Upload image or file. Saved locally.</small></div>
+        <div id='files-${aKey}' style="display:grid;gap:8px">${files||''}</div>
+        <div style="margin-top:8px"><label>Notes</label><textarea data-notes data-ak='${aKey}' class='input' rows='3' placeholder='Notes for ${aKey}...'>${data.notes||''}</textarea></div>
+      </div>`;
+    }
+    function open(name){
+      const title=document.getElementById('sam-title'); title.textContent=`Assignments • ${name}`;
+      const host=document.getElementById('sam-body');
+      const id=name; const db=read(); initStu(db,id); write(db);
+      const S=db[id];
+      host.innerHTML = ['a1','a2','a3'].map(k=>rowHTML(k, S[k])).join('');
+      modal.classList.add('open');
+      modal.setAttribute('data-id', id);
+    }
+    host.addEventListener('click', (e)=>{ const b=e.target.closest('button[data-list]'); if(!b) return; open(b.getAttribute('data-list')); });
+    document.getElementById('sam-close').addEventListener('click', ()=>modal.classList.remove('open'));
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('open'); });
+    // Autosave handlers
+    modal.addEventListener('change', async (e)=>{
+      const id=modal.getAttribute('data-id'); if(!id) return;
+      const db=read(); initStu(db,id);
+      const ak=e.target.getAttribute('data-ak');
+      if(e.target.hasAttribute('data-notes')){ db[id][ak].notes = e.target.value||''; write(db); return; }
+      if(e.target.type==='checkbox'){ const s=e.target.getAttribute('data-sub'); db[id][ak].checks[s]=e.target.checked; write(db); return; }
+      if(e.target.hasAttribute('data-upload')){
+        const file=e.target.files&&e.target.files[0]; if(!file) return;
+        const data=await to64(file);
+        db[id][ak].files = (db[id][ak].files||[]).filter(f=>f.name!==file.name);
+        db[id][ak].files.push({name:file.name, data});
+        write(db);
+        // refresh files list
+        const filesHost=document.getElementById(`files-${ak}`);
+        const files=db[id][ak].files||[];
+        filesHost.innerHTML = files.map(f=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(0,255,245,.15);border-radius:8px;padding:6px 10px"><div style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%\">${f.name}</div><div style=\"display:flex;gap:6px\"><a class='btn ghost' download='${f.name}' href='${f.data}'>Download</a><button class='btn ghost' data-del-file data-ak='${ak}' data-name='${f.name}'>Delete</button></div></div>`).join('');
+        e.target.value='';
+      }
+    });
+    modal.addEventListener('click', (e)=>{
+      const del=e.target.closest('button[data-del-file]'); if(!del) return;
+      const id=modal.getAttribute('data-id'); const ak=del.getAttribute('data-ak'); const name=del.getAttribute('data-name');
+      const db=read(); initStu(db,id);
+      db[id][ak].files=(db[id][ak].files||[]).filter(f=>f.name!==name); write(db);
+      const filesHost=document.getElementById(`files-${ak}`);
+      const files=db[id][ak].files||[];
+      filesHost.innerHTML = files.map(f=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid rgba(0,255,245,.15);border-radius:8px;padding:6px 10px"><div style=\"overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%\">${f.name}</div><div style=\"display:flex;gap:6px\"><a class='btn ghost' download='${f.name}' href='${f.data}'>Download</a><button class='btn ghost' data-del-file data-ak='${ak}' data-name='${f.name}'>Delete</button></div></div>`).join('');
+    });
+    document.getElementById('sam-clear').addEventListener('click', ()=>{
+      const id=modal.getAttribute('data-id'); if(!id) return;
+      const db=read(); initStu(db,id);
+      db[id]={ a1:{checks:{},files:[],notes:''}, a2:{checks:{},files:[],notes:''}, a3:{checks:{},files:[],notes:''} };
+      write(db);
+      open(id);
+    });
+  })();
+  </script>
+</section>
+<section class="section container grid cols-2" data-aos="fade-up">
+  <div class="card">
+    <h3>Notes & Study Materials (CR-only)</h3>
+    <div id="notes-guard" class="subtitle" style="margin-bottom:8px"></div>
+    <div id="notes-up" style="display:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <input id="nt-title" class="input" placeholder="Title">
+        <input id="nt-file" class="input" type="file" style="max-width:280px">
+        <button id="nt-save" class="btn">Save</button>
+      </div>
+    </div>
+    <div id="nt-list" class="grid cols-2"></div>
+    <script>
+    (function(){
+      const KEY='cr-notes-v1';
+      function read(){ try{ return JSON.parse(localStorage.getItem(KEY))||[] }catch(_){ return [] } }
+      function write(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+      function to64(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); }); }
+      function render(){ const host=document.getElementById('nt-list'); const arr=read().sort((a,b)=>b.ts-a.ts); const isCR=sessionStorage.getItem('cr-auth')==='ok'; host.innerHTML=arr.map(x=>{
+        const del=isCR? `<button class='btn ghost' data-del='${x.ts}'>Delete</button>`:'';
+        return `<div class='card'><div class='subtitle' style='font-size:12px;opacity:.8'>${new Date(x.ts).toLocaleString()}</div><h4 style='margin:6px 0'>${x.t}</h4><a class='btn' href='${x.data}' download='${x.name}'>Download</a><div style='display:flex;justify-content:flex-end;margin-top:8px'>${del}</div></div>`;
+      }).join(''); }
+      async function save(){
+        const t=(document.getElementById('nt-title').value||'').trim(); if(!t){ alert('Enter a title'); return; }
+        const f=document.getElementById('nt-file').files[0]; if(!f){ alert('Choose a file'); return; }
+        const data=await to64(f); const ts=Date.now(); const arr=read(); arr.push({t, name:f.name, data, ts}); write(arr); render();
+        try{ if(window.Notify && Notify.email){ await Notify.email('New Note Uploaded', `${t} • ${f.name}`); } }catch(_){ }
+        document.getElementById('nt-title').value=''; document.getElementById('nt-file').value='';
+      }
+      document.addEventListener('DOMContentLoaded', ()=>{
+        const isCR=sessionStorage.getItem('cr-auth')==='ok';
+        const guard=document.getElementById('notes-guard'); const up=document.getElementById('notes-up');
+        guard.textContent = isCR? 'You are logged in as CR. You can upload notes.' : 'Viewing only. Login required to upload.';
+        if(isCR) up.style.display='block';
+        render();
+        const saveBtn=document.getElementById('nt-save'); if(saveBtn) saveBtn.addEventListener('click', save);
+        document.getElementById('nt-list').addEventListener('click', async (e)=>{
+          const b=e.target.closest('button[data-del]'); if(!b) return; if(!isCR){ alert('Only CR can delete'); return; }
+          const id=b.getAttribute('data-del'); if(!confirm('Delete this note?')) return; write(read().filter(x=> String(x.ts)!==String(id))); render();
+          try{ if(window.Notify && Notify.email){ await Notify.email('Note Deleted', `Note ${id} deleted.`); } }catch(_){ }
+        });
+      });
+    })();
+    </script>
+  </div>
+  <div class="card">
+    <h3>Useful Links</h3>
+    <ul>
+      <li><a href="#">University Portal</a></li>
+      <li><a href="#">Department Notice</a></li>
+      <li><a href="#">Online Attendance Portal</a></li>
+    </ul>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+const A=[
+  {sub:'Data Structures', title:'Stacks & Queues', due:'2025-11-10', status:'Open'},
+  {sub:'DBMS', title:'ER Diagram', due:'2025-11-14', status:'Open'},
+  {sub:'Python', title:'File IO Mini Project', due:'2025-11-20', status:'Planned'}
+];
+const bodyEl=document.getElementById('assign-body');
+function render(list){ bodyEl.innerHTML=list.map(r=>`<tr><td>${r.sub}</td><td>${r.title}</td><td>${r.due}</td><td>${r.status}</td></tr>`).join(''); }
+render(A);
+const q=document.getElementById('assign-search');
+q.addEventListener('input',()=>{ const s=q.value.toLowerCase(); render(A.filter(x=>Object.values(x).join(' ').toLowerCase().includes(s))); });
+const sort=document.getElementById('assign-sort');
+sort.addEventListener('click',()=>{ render([...A].sort((a,b)=>a.due.localeCompare(b.due))); });
+</script>
+</body></html>

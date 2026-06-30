@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback & Suggestions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script defer src="assets/js/main.js"></script>
+<script defer src="assets/js/auth.js"></script>
+</head><body data-protected="true" class="water">
+<div id="site-header"></div>
+<section class="section container" data-aos="fade-up">
+  <h2>Feedback & Suggestions</h2>
+  <p class="subtitle">Your feedback is the foundation of improvement.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <form id="fb-form">
+        <input class="input" placeholder="Name (optional)" id="fb-name">
+        <input class="input" placeholder="Department (e.g., CSE)" id="fb-dept" style="margin-top:10px">
+        <select class="input" id="fb-type" style="margin-top:10px">
+          <option>Suggestion</option>
+          <option>Issue</option>
+          <option>Appreciation</option>
+        </select>
+        <textarea class="input" id="fb-msg" placeholder="Your message" rows="5" style="margin-top:10px"></textarea>
+        <div class="form-row"><span id="fb-status" class="error"></span><button class="btn" type="submit">Submit</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Recent Submissions</h3>
+      <div id="fb-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</section>
+<div id="site-footer"></div>
+<script>
+const key='cr-feedback';
+function load(){ try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []} }
+function save(v){ localStorage.setItem(key, JSON.stringify(v)); }
+function render(){
+  const list = load().slice(-10).reverse();
+  document.getElementById('fb-list').innerHTML = list.map(x=>`<div class='card'><b>${x.type}</b> • ${x.dept||'N/A'}<div style='opacity:.8;margin-top:4px'>${x.msg}</div><div style='font-size:12px;opacity:.7;margin-top:6px'>${x.name||'Anonymous'} • ${new Date(x.ts).toLocaleString()}</div></div>`).join('');
+}
+render();
+const form=document.getElementById('fb-form');
+form.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const entry={ name:document.getElementById('fb-name').value.trim(), dept:document.getElementById('fb-dept').value.trim(), type:document.getElementById('fb-type').value, msg:document.getElementById('fb-msg').value.trim(), ts:Date.now() };
+  if(!entry.msg){ document.getElementById('fb-status').textContent='Message required'; return; }
+  const arr=load(); arr.push(entry); save(arr); render();
+  document.getElementById('fb-status').textContent='Submitted ✔';
+  form.reset();
+});
+</script>
+</body></html>
