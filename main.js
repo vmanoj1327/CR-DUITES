@@ -90,9 +90,9 @@
 
   // Dynamically load helper scripts (i18n + voice + notify) on all pages
   function loadScript(src){ const s=document.createElement('script'); s.defer=true; s.src=src; document.body.appendChild(s); }
-  loadScript('assets/js/i18n.js');
-  loadScript('assets/js/voice.js');
-  loadScript('assets/js/notify.js');
+  loadScript('i18n.js');
+  loadScript('voice.js');
+  loadScript('notify.js');
 
   // Remove AI chatbox globally if present (keep voice assistant)
   document.addEventListener('DOMContentLoaded', ()=>{
